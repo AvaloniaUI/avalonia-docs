@@ -1,11 +1,11 @@
 ---
 id: properties
 title: Properties
-description: Migrate WPF DependencyProperty usage to Avalonia StyledProperty and DirectProperty types.
+description: Migrate WPF DependencyProperty code to Avalonia styled, direct and attached properties, including source-generated properties.
 doc-type: migration
 ---
 
-Avalonia's property system is conceptually similar to WPF's `DependencyProperty` system but uses a cleaner, strongly-typed generic API. If you are familiar with WPF dependency properties, you will find most of the same concepts in Avalonia: styling, data binding, animation, value inheritance, and default values all work through the property system. The main differences are in registration syntax and how you respond to property changes.
+Avalonia's property system is conceptually similar to WPF's `DependencyProperty` system but uses a cleaner, strongly-typed generic API. If you are familiar with WPF dependency properties, you will find most of the same concepts in Avalonia: styling, data binding, animation, value inheritance, and default values all work through the property system. The main differences are in registration syntax and how you respond to property changes. Since Avalonia 12.2, a source generator can also write most of the registration code for you. See [Source-generated properties](#source-generated-properties).
 
 ## Property types comparison
 
@@ -131,6 +131,95 @@ public class DockPanel : Panel
 }
 ```
 
+### Source-generated properties
+
+_Available since Avalonia 12.2_
+
+WPF has no built-in way to generate dependency property code. In Avalonia, you can declare a property as a `partial` member marked with an attribute, and the Avalonia property source generator writes the static field and the CLR accessors when you build. You can use generated and manually registered properties in the same class, so you can convert properties one at a time.
+
+The following WPF property has a default value and a coercion callback:
+
+**WPF:**
+
+```csharp
+public class RatingControl : Control
+{
+    public static readonly DependencyProperty MaxStarsProperty =
+        DependencyProperty.Register(
+            nameof(MaxStars),
+            typeof(int),
+            typeof(RatingControl),
+            new PropertyMetadata(5, null, CoerceMaxStars));
+
+    public int MaxStars
+    {
+        get => (int)GetValue(MaxStarsProperty);
+        set => SetValue(MaxStarsProperty, value);
+    }
+
+    private static object CoerceMaxStars(DependencyObject d, object value)
+        => Math.Max(1, (int)value);
+}
+```
+
+**Avalonia (source-generated):**
+
+```csharp
+public partial class RatingControl : Control
+{
+    [GeneratedStyledProperty(DefaultValue = 5, CoerceMethodName = nameof(CoerceMaxStars))]
+    public partial int MaxStars { get; set; }
+
+    private static int CoerceMaxStars(AvaloniaObject sender, int value)
+        => Math.Max(1, value);
+}
+```
+
+The registration details move into the attribute, and the coercion method becomes strongly typed. The generator still adds a `MaxStarsProperty` field, so code elsewhere that refers to `MaxStarsProperty` keeps working.
+
+The other property types follow the same pattern. These are the generated equivalents of the `Status` and `Dock` examples earlier on this page:
+
+```csharp
+public partial class MyControl : Control
+{
+    // Read-only, because the setter is private. The initializer requires C# 14.
+    [GeneratedDirectProperty]
+    public partial string Status { get; private set; } = "Ready";
+}
+
+public partial class DockPanel : Panel
+{
+    // The generator also adds SetDock.
+    [GeneratedAttachedProperty(DefaultValue = Dock.Left)]
+    public static partial Dock GetDock(Control element);
+}
+```
+
+The following table shows where each part of a WPF registration goes. The metadata options are `FrameworkPropertyMetadataOptions` flags:
+
+| WPF | Generated Avalonia property |
+|---|---|
+| `DependencyProperty.Register` | `[GeneratedStyledProperty]` on a `partial` property |
+| `DependencyProperty.RegisterReadOnly` | `[GeneratedDirectProperty]` on a `partial` property with a `private` setter |
+| `DependencyProperty.RegisterAttached` | `[GeneratedAttachedProperty]` on a `static partial` method named `Get[PropertyName]` |
+| `DependencyProperty.AddOwner` | `AddOwnerFrom` |
+| Default value in `PropertyMetadata` | `DefaultValue`, which only accepts compile-time constants |
+| `CoerceValueCallback` | `CoerceMethodName` |
+| `ValidateValueCallback` | `ValidateMethodName` |
+| The `Inherits` metadata option | `Inherits = true` |
+| The `BindsTwoWayByDefault` metadata option | `DefaultBindingMode = BindingMode.TwoWay` |
+| The `AffectsRender`, `AffectsMeasure` and `AffectsArrange` metadata options | No attribute property. Call `AffectsRender<T>`, `AffectsMeasure<T>` or `AffectsArrange<T>` in the control's static constructor. |
+| `PropertyChangedCallback` | No attribute property. See [Property changed callbacks](#property-changed-callbacks). |
+
+Some WPF properties need manual registration instead:
+
+- **Defaults that aren't constants.** Attribute arguments must be constants, so a default such as `Brushes.Transparent` (from the `Background` example earlier on this page) or `new Thickness(4)` can't go in `DefaultValue`.
+- **Logic in the CLR accessors.** The generator writes the accessors, so you can't add code to them. A direct property whose setter checks or changes the value needs manual registration.
+
+:::note
+The source generator needs C# 13 or later. Projects that target .NET 8 use C# 12 by default, so set `LangVersion` to `13` or later in the project file. For all the requirements, every attribute option and diagnostic, and how to turn the generator off, see [Source-generated properties](/docs/properties/source-generated-properties).
+:::
+
 ## Property changed callbacks
 
 ### WPF approach
@@ -189,6 +278,8 @@ static MyControl()
 
 Both approaches are equivalent in effect. Overriding `OnPropertyChanged` is often cleaner when you need to handle changes to multiple properties in one place.
 
+Neither approach depends on how the property is registered. The [source generator](#source-generated-properties) attributes have no change callback option, so use one of these approaches with generated properties too.
+
 ## Default values
 
 In WPF, default values are supplied through a `PropertyMetadata` object:
@@ -205,6 +296,8 @@ AvaloniaProperty.Register<MyControl, IBrush>(
     defaultValue: Brushes.White);
 ```
 
+With the [source generator](#source-generated-properties), set the `DefaultValue` attribute property instead, for example `[GeneratedStyledProperty(DefaultValue = 1.0)]`. It only accepts compile-time constants, such as numbers, strings, `bool` values, enum values and `null`. A default such as `Brushes.White` needs manual registration.
+
 If you need to override the default value in a derived class, use `OverrideDefaultValue` in the static constructor of the subclass:
 
 ```csharp
@@ -213,6 +306,8 @@ static MyDerivedControl()
     BackgroundProperty.OverrideDefaultValue<MyDerivedControl>(Brushes.Black);
 }
 ```
+
+This also works when the base class uses a generated property. Only call `OverrideDefaultValue` for a derived class. Calling it in the static constructor of the class that registers the property fails at run time, because that class's metadata is already set.
 
 ## Value coercion
 
@@ -238,6 +333,8 @@ private static double CoerceOpacity(AvaloniaObject sender, double value)
 ```
 
 The coercion function receives the `AvaloniaObject` instance and the proposed value, and returns the corrected value.
+
+With the [source generator](#source-generated-properties), keep the same method and name it in the attribute, for example `[GeneratedStyledProperty(DefaultValue = 1.0, CoerceMethodName = nameof(CoerceOpacity))]`.
 
 ## Value precedence
 
@@ -280,20 +377,26 @@ Unlike `DirectProperty`, a `StyledProperty` does not use a backing field. Values
 In WPF, you might call `OverrideMetadata` to reuse an existing `DependencyProperty` in a subclass with different metadata. In Avalonia, the equivalent pattern for sharing a property across unrelated types is `AddOwner`:
 
 ```csharp
-public static readonly StyledProperty<IBrush> BackgroundProperty =
+public static readonly StyledProperty<IBrush?> BackgroundProperty =
     Border.BackgroundProperty.AddOwner<MyControl>();
 ```
 
 This registers the same property on your control type, and you can optionally override the default value at the same time:
 
 ```csharp
-public static readonly StyledProperty<IBrush> BackgroundProperty =
+public static readonly StyledProperty<IBrush?> BackgroundProperty =
     Border.BackgroundProperty.AddOwner<MyControl>(
-        new StyledPropertyMetadata<IBrush>(Brushes.Gray));
+        // Brushes values are typed as an interface, so they don't convert to
+        // Optional<T> implicitly. Optional<T> is in the Avalonia.Data namespace.
+        new StyledPropertyMetadata<IBrush?>(new Optional<IBrush?>(Brushes.Gray)));
 ```
+
+With the [source generator](#source-generated-properties), `[GeneratedStyledProperty(AddOwnerFrom = typeof(Border))]` on a `partial` property is the equivalent of the first example. The second example needs manual registration, because `Brushes.Gray` isn't a constant.
 
 ## See also
 
 - [Avalonia property system](/docs/properties)
 - [Value precedence](/docs/properties/value-precedence)
 - [Defining properties on custom controls](/docs/custom-controls/defining-properties)
+- [Generated or manual registration](/docs/custom-controls/defining-properties#generated-or-manual-registration)
+- [Source-generated properties](/docs/properties/source-generated-properties)

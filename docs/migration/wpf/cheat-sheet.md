@@ -22,10 +22,11 @@ A quick reference for WPF developers transitioning to Avalonia. Each entry shows
 | `DependencyProperty` | `StyledProperty` | Supports styling, animation, inheritance |
 | `DependencyProperty` (perf-critical) | `DirectProperty` | Faster but no styling/animation |
 | `DependencyProperty.Register()` | `AvaloniaProperty.Register<TOwner, TValue>()` | Generic registration |
-| `DependencyProperty.RegisterAttached()` | `AvaloniaProperty.RegisterAttached<TValue>()` | Attached properties |
+| `DependencyProperty.Register()` and the CLR wrapper | `[GeneratedStyledProperty]` on a `partial` property | [Source-generated](/docs/properties/source-generated-properties), Avalonia 12.2 and later |
+| `DependencyProperty.RegisterAttached()` | `AvaloniaProperty.RegisterAttached<TOwner, THost, TValue>()` | Attached properties |
 | `PropertyMetadata` | `StyledPropertyMetadata<T>` | Type-safe metadata |
-| `CoerceValueCallback` | `CoerceValueCallback` via metadata | Same concept |
-| `PropertyChanged` callback in metadata | `propertyChanged` callback in `Register` | Passed directly |
+| `CoerceValueCallback` | `coerce` parameter of `Register` | A `Func<AvaloniaObject, T, T>` |
+| `PropertyChanged` callback in metadata | `OnPropertyChanged` override or `Changed.AddClassHandler` | `Register` has no change callback |
 
 ## Styling
 

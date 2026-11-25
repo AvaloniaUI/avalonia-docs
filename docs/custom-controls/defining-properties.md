@@ -2,7 +2,7 @@
 id: defining-properties
 title: Defining properties for custom controls
 sidebar_label: Defining properties
-description: Define styled, direct or attached properties on your custom Avalonia controls.
+description: Define styled, direct or attached properties on custom Avalonia controls, using the property source generator or manual registration.
 doc-type: how-to
 ---
 
@@ -14,6 +14,46 @@ When creating a custom control, you can give it the following types of propertie
 1. [Styled property](#styled-properties): Set by the Avalonia styling system.
 2. [Direct property](#direct-properties): Has a backing C# field, supports data binding.
 3. [Attached property](#attached-properties): Hosted in a separate container class, then configured in XAML.
+
+You can define each type in one of two ways:
+
+- With the Avalonia property source generator, available since Avalonia 12.2. You declare a `partial` property or method and mark it with an attribute, and the generator writes the registration for you.
+- By registering the property manually, which works in every Avalonia version.
+
+The examples on this page show both. To choose between them, see [Generated or manual registration](#generated-or-manual-registration).
+
+## Generated or manual registration
+
+_Available since Avalonia 12.2_
+
+A manually registered property needs two members: a static field that registers the property with the Avalonia property system, and a CLR property whose accessors read and write the value through that field. With the source generator, you write only the CLR property, as a `partial` property marked with an attribute. The generator writes the static field and the accessor bodies when you build the project.
+
+```csharp
+public partial class MyControl : Control
+{
+    [GeneratedStyledProperty]
+    public partial double CornerRadius { get; set; }
+}
+```
+
+There is one attribute for each type of property:
+
+| Attribute | Apply it to | The generator adds |
+|---|---|---|
+| [`GeneratedStyledProperty`](/api/avalonia/generatedstyledpropertyattribute) | A `partial` instance property | A `StyledProperty<T>` field, and accessors that call `GetValue` and `SetValue` |
+| [`GeneratedDirectProperty`](/api/avalonia/generateddirectpropertyattribute) | A `partial` instance property | A `DirectProperty<TOwner, T>` field, a backing field, and accessors that call `SetAndRaise` |
+| [`GeneratedAttachedProperty`](/api/avalonia/generatedattachedpropertyattribute) | A `static partial` method named `Get[PropertyName]` | An `AttachedProperty<T>` field, the body of the `Get` method, and a matching `Set` method |
+
+The generator is included in the `Avalonia` package and is turned on by default. It needs Avalonia 12.2 or later and C# 13 or later, and the `partial` modifier on the class as well as on the property or method. Projects that target .NET 8 use C# 12 by default, so set `LangVersion` in the project file. For the full requirements, every attribute option, the generated code, the build diagnostics, and how to turn the generator off, see [Source-generated properties](/docs/properties/source-generated-properties).
+
+### When to register manually
+
+Manual registration is still fully supported, and you can use both approaches in the same class. Register a property manually when:
+
+- Your code must also build against Avalonia versions earlier than 12.2.
+- The default value is not a compile-time constant, such as a brush or a `Thickness`. Attribute arguments must be constants.
+- A direct property's setter needs extra logic, such as checking the value before storing it. The generator writes the accessors, so you can't add code to them.
+- The validation or coercion logic is a lambda, or is defined in a class that your control doesn't derive from. The generator only accepts the name of a static method on your class or one of its base classes.
 
 ## Styled properties
 
@@ -37,7 +77,38 @@ public static readonly StyledProperty<double> CornerRadiusProperty = ...
 <local:MyControl CornerRadius="8" />
 ```
 
+With the source generator, you don't write the field. The generator names it after the property, so don't end the property name with `Property`. For example, a property named `CountProperty` produces a field named `CountPropertyProperty`, and the build reports warning AVP2100.
+
 ### Registering a styled property
+
+<Tabs groupId="property-registration">
+
+<TabItem value="generated" label="Source generator (12.2+)">
+
+To declare a styled property with the source generator:
+
+1. Add the `partial` modifier to your control class.
+2. Add a `partial` property with `get` and `set` accessors.
+3. Mark the property with `[GeneratedStyledProperty]`, and set any of the options listed after this example.
+
+The following example declares a `CornerRadius` styled property with a default value of `0.0`:
+
+```csharp
+public partial class MyControl : Control
+{
+    /// <summary>
+    /// Gets or sets the radius of the control's corners.
+    /// </summary>
+    [GeneratedStyledProperty(DefaultValue = 0.0)]
+    public partial double CornerRadius { get; set; }
+}
+```
+
+The generator adds a `CornerRadiusProperty` field with the same accessibility as the property, so you can refer to `CornerRadiusProperty` in your own code. Write XML documentation comments on the partial property, as in the example.
+
+</TabItem>
+
+<TabItem value="manual" label="Manual registration">
 
 To register a styled property:
 
@@ -65,20 +136,63 @@ public class MyControl : Control
 The CLR property getter/setter must **only** call `GetValue` and `SetValue`. Avoid adding other methods, because some property changes do not use the CLR property.
 :::
 
-The `Register` method accepts these optional parameters:
+</TabItem>
 
-| Parameter | Description |
-|---|---|
-| `name` | The property name. Must match the CLR property name. |
-| `defaultValue` | The default value of the property. |
-| `inherits` | Whether the value inherits down the visual tree. |
-| `defaultBindingMode` | The default binding mode (`OneWay`, `TwoWay`, `OneTime`, or `OneWayToSource`). |
-| `validate` | A function that returns `false` for values that should be rejected. |
-| `coerce` | A function that adjusts the value before it is applied. |
+</Tabs>
+
+The following options configure a styled property. `Register` accepts them as optional parameters, and `GeneratedStyledProperty` accepts them as attribute properties:
+
+| `Register` parameter | Attribute property | Description |
+|---|---|---|
+| `name` | None | The property name. Must match the CLR property name. The generator uses the property name automatically. |
+| `defaultValue` | `DefaultValue` | The default value of the property. The attribute property only accepts constants. |
+| `inherits` | `Inherits` | Whether the value inherits down the visual tree. |
+| `defaultBindingMode` | `DefaultBindingMode` | The default binding mode (`OneWay`, `TwoWay`, `OneTime`, or `OneWayToSource`). |
+| `validate` | `ValidateMethodName` | A function that returns `false` for values that should be rejected. The attribute property takes the name of a method with the signature `static bool Method(T value)`. |
+| `coerce` | `CoerceMethodName` | A function that adjusts the value before it is applied. The attribute property takes the name of a method with the signature `static T Method(AvaloniaObject sender, T value)`. |
+| `enableDataValidation` | `EnableDataValidation` | Whether the property reports data validation errors. See [Data validation support](#data-validation-support). |
+
+With the source generator, pass method names with `nameof`, so that renaming a method also updates the attribute. The method can be on your class or one of its base classes. If the name doesn't match a static method with the expected signature, the build reports error AVP2006.
+
+The following example declares a `Rating` property that rejects negative values and limits values to a maximum of 5:
+
+```csharp
+public partial class RatingControl : Control
+{
+    [GeneratedStyledProperty(
+        ValidateMethodName = nameof(ValidateRating),
+        CoerceMethodName = nameof(CoerceRating))]
+    public partial int Rating { get; set; }
+
+    private static bool ValidateRating(int value) => value >= 0;
+
+    private static int CoerceRating(AvaloniaObject sender, int value) => Math.Min(value, 5);
+}
+```
 
 ### Reusing an existing styled property
 
 If another control already defines a property you wish to use (e.g., `Background` on `Border`), you can use `AddOwner` instead of registering a new property. By doing so, the properties share a single property identity, meaning styles targeting the property work on all controls that share it.
+
+<Tabs groupId="property-registration">
+
+<TabItem value="generated" label="Source generator (12.2+)">
+
+Set `AddOwnerFrom` to the type that defines the property. The generator calls `AddOwner` on that type's `[PropertyName]Property` field instead of registering a new property.
+
+```csharp
+public partial class MyCustomControl : Control
+{
+    [GeneratedStyledProperty(AddOwnerFrom = typeof(Border))]
+    public partial IBrush? Background { get; set; }
+}
+```
+
+You can combine `AddOwnerFrom` with `DefaultValue`, `DefaultBindingMode`, `CoerceMethodName` and `EnableDataValidation` to change the property's metadata for your control. You can't combine it with `Inherits` or `ValidateMethodName`, because those settings belong to the original registration.
+
+</TabItem>
+
+<TabItem value="manual" label="Manual registration">
 
 ```csharp
 public class MyCustomControl : Control
@@ -93,6 +207,10 @@ public class MyCustomControl : Control
     }
 }
 ```
+
+</TabItem>
+
+</Tabs>
 
 ### Styling a custom property
 
@@ -174,6 +292,28 @@ A direct property is backed by a conventional C# field. It does not participate 
 
 ### Registering a direct property
 
+<Tabs groupId="property-registration">
+
+<TabItem value="generated" label="Source generator (12.2+)">
+
+Mark a `partial` property with `[GeneratedDirectProperty]`. The generator adds the `StatusProperty` registration, a backing field, and a setter that calls `SetAndRaise`:
+
+```csharp
+public partial class MyControl : Control
+{
+    [GeneratedDirectProperty]
+    public partial string? Status { get; set; }
+}
+```
+
+To give the property an initial value, add a property initializer, for example `public partial string? Status { get; set; } = "Ready";`. Property initializers on generated direct properties require C# 14.
+
+For the other options, such as `UnsetValue` and `EnableDataValidation`, see [`GeneratedDirectPropertyAttribute`](/api/avalonia/generateddirectpropertyattribute).
+
+</TabItem>
+
+<TabItem value="manual" label="Manual registration">
+
 Use `AvaloniaProperty.RegisterDirect`. Provide getter and setter delegates that point to your backing field:
 
 ```csharp
@@ -199,7 +339,29 @@ public class MyControl : Control
 Always use `SetAndRaise` in the CLR setter instead of assigning the backing field directly. `SetAndRaise` updates the field and raises the property-changed notification in a single call. Calling `SetValue` on a direct property will throw an exception.
 :::
 
+</TabItem>
+
+</Tabs>
+
 ### Read-only direct properties
+
+<Tabs groupId="property-registration">
+
+<TabItem value="generated" label="Source generator (12.2+)">
+
+Make the setter `private`. The generator then registers the property without a setter delegate, so the property system treats it as read-only:
+
+```csharp
+public partial class MyControl : Control
+{
+    [GeneratedDirectProperty]
+    public partial bool IsActive { get; private set; }
+}
+```
+
+</TabItem>
+
+<TabItem value="manual" label="Manual registration">
 
 To create a read-only property, omit the setter delegate from the registration call and keep the CLR setter `private`:
 
@@ -220,6 +382,14 @@ public class MyControl : Control
     }
 }
 ```
+
+</TabItem>
+
+</Tabs>
+
+:::caution
+A non-public setter doesn't make a *styled* property read-only. Code, styles and bindings can still set the value through the property system. If you mark a styled property that has a non-public setter with `[GeneratedStyledProperty]`, the build reports warning AVP2101. Use a direct property instead.
+:::
 
 ## Styled vs. direct properties
 
@@ -252,15 +422,17 @@ protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs chang
 }
 ```
 
+Generated properties work the same way. The source generator attributes don't have a change callback, so use `OnPropertyChanged`, or a class handler as shown in the [attached property example](#registering-an-attached-property).
+
 ## Data validation support
 
 Data validation lets your control display an error when a bound property is detected as invalid.
 
-Starting from [Avalonia v12](/docs/avalonia12-breaking-changes), properties registered with `enableDataValidation: true` report validation errors automatically. (i.e., You no longer need the `UpdateDataValidation` override calling `DataValidationErrors.SetError` from earlier versions of Avalonia.)
+Starting from [Avalonia v12](/docs/avalonia12-breaking-changes), properties registered with `enableDataValidation: true`, or generated with `EnableDataValidation = true`, report validation errors automatically. (i.e., You no longer need the `UpdateDataValidation` override calling `DataValidationErrors.SetError` from earlier versions of Avalonia.)
 
 To add data validation to a custom control:
 
-1. Register the property with `enableDataValidation: true`.
+1. Register the property with `enableDataValidation: true`, or set `EnableDataValidation = true` on the source generator attribute.
 2. Wrap the custom control in a [`DataValidationErrors`](/api/avalonia/controls/datavalidationerrors) control, so that errors can be displayed to users.
 3. Optionally, style the `:error` pseudoclass to change the control's appearance when data is invalid.
 
@@ -268,11 +440,28 @@ For more information on data validation in Avalonia in general, see [Validation 
 
 ### Enabling data validation on a property
 
-`enableDataValidation` works with both [styled properties](#styled-properties) and [direct properties](#direct-properties). It is set the same way whether you are registering a new property with `Register` or reusing an existing property with `AddOWner`.
+`enableDataValidation` works with both [styled properties](#styled-properties) and [direct properties](#direct-properties). It is set the same way whether you are registering a new property with `Register` or reusing an existing property with `AddOwner`. With the source generator, set `EnableDataValidation = true` on `[GeneratedStyledProperty]` or `[GeneratedDirectProperty]`.
 
 :::warning
 You must set `BindingMode.TwoWay` on the property. Data validation works by returning the value to the binding source.
 :::
+
+<Tabs groupId="property-registration">
+
+<TabItem value="generated" label="Source generator (12.2+)">
+
+```csharp
+[GeneratedStyledProperty(
+    DefaultValue = 1,
+    // highlight-next-line
+    DefaultBindingMode = BindingMode.TwoWay,
+    EnableDataValidation = true)]
+public partial int Value { get; set; }
+```
+
+</TabItem>
+
+<TabItem value="manual" label="Manual registration">
 
 ```csharp
 public static readonly StyledProperty<int> ValueProperty =
@@ -282,6 +471,10 @@ public static readonly StyledProperty<int> ValueProperty =
         defaultBindingMode: BindingMode.TwoWay,
         enableDataValidation: true);
 ```
+
+</TabItem>
+
+</Tabs>
 
 ### Displaying errors with `DataValidationErrors`
 
@@ -329,7 +522,7 @@ While a control has errors, `DataValidationErrors` sets the `:error` pseudoclass
 
 ### Data validation example
 
-The following example creates `QuantitySelector`, a control that sets a numeric value using **+** and **-** buttons. Data validation is enabled on `Value`, a styled property representing the number on the selector. It is bound to a view model that rejects quantities outside the range of 1–10. If an invalid value is set, the error state triggers, which turns the border red and displays an error message.
+The following example creates `QuantitySelector`, a control that sets a numeric value using **+** and **-** buttons. Data validation is enabled on `Value`, a styled property representing the number on the selector. It is bound to a view model that rejects quantities outside the range of 1 to 10. If an invalid value is set, the error state triggers, which turns the border red and displays an error message.
 
 <Image light={DataValidationCustomControl} maxWidth={250} cornerRadius="true" position="center" alt="A numeric selector showing the number 11. The selector is highlighted in yellow and a text error message is shown underneath." />
 <br />
@@ -506,15 +699,53 @@ An attached property lives in its own container class and is configured on compa
 
 - Like styled properties, the static field for the attached property follows the pattern `[PropertyName]Property`.
 - The name parameter is `[PropertyName]` alone (without the `Property` suffix).
+- With the source generator, you declare a `Get[PropertyName]` method, and the generator takes the property name from it. For example, `GetIsDimmed` declares a property named `IsDimmed`, with an `IsDimmedProperty` field and a `SetIsDimmed` method.
 
 ### Registering an attached property
+
+The following examples create an attached property called `IsDimmed` in a standalone file `DimExtensions.cs`. It is a Boolean property that renders a control at 50% opacity when `True`.
+
+<Tabs groupId="property-registration">
+
+<TabItem value="generated" label="Source generator (12.2+)">
+
+To declare an attached property with the source generator:
+
+1. Add a `partial` container class. The class doesn't need to inherit from `AvaloniaObject`, and it can be `static`.
+2. Declare a `public static partial` method named `Get[PropertyName]`. Its parameter is the object that the property is set on, and its return type is the value type of the property.
+3. Mark the method with `[GeneratedAttachedProperty]`.
+4. Further define the behavior of the property, as necessary.
+
+```csharp title="DimExtensions.cs"
+using Avalonia;
+using Avalonia.Controls;
+
+namespace MyApp;
+
+public static partial class DimExtensions
+{
+    // The parameter type sets which objects the property can be set on.
+    // The generator adds IsDimmedProperty, the method body and SetIsDimmed.
+    [GeneratedAttachedProperty]
+    public static partial bool GetIsDimmed(Control element);
+
+    // React when the value changes.
+    static DimExtensions()
+    {
+        IsDimmedProperty.Changed.AddClassHandler<Control>((control, _) =>
+            control.Opacity = GetIsDimmed(control) ? 0.5 : 1.0);
+    }
+}
+```
+
+</TabItem>
+
+<TabItem value="manual" label="Manual registration">
 
 1. Add a new container class inheriting from `AvaloniaObject`.
 2. Use the `AvaloniaProperty.RegisterAttached` method to register the attached property.
 3. Provide a CLR getter and setter that call `GetValue` and `SetValue` respectively.
 4. Further define the behavior of the property, as necessary.
-
-The following example creates an attached property called `IsDimmed` in a standalone file `DimExtensions.cs`. It is a Boolean property that renders a control at 50% opacity when `True`.
 
 ```csharp title="DimExtensions.cs"
 using Avalonia;
@@ -546,6 +777,10 @@ public class DimExtensions : AvaloniaObject
 }
 ```
 
+</TabItem>
+
+</Tabs>
+
 ### Using the attached property in XAML
 
 Declare the namespace in XAML. Then, set the attached property using dot notation.
@@ -561,7 +796,10 @@ The following example shows the `IsDimmed` attached property from the previous s
 
 ## Common pitfalls
 
-- **Mismatched names.** The `name` argument you pass to `Register` must match the CLR property name exactly. A mismatch causes errors at run-time.
+- **Mismatched names.** The `name` argument you pass to `Register` must match the CLR property name exactly. A mismatch causes errors at run-time. Generated properties take the name from the property, so they avoid this problem.
+- **Leaving out `partial`.** Generated properties need the `partial` modifier on the class and on the property or method. Without it on the class, the build fails with error CS0751.
+- **Adding code to the accessors of a generated property.** The generator writes the accessors, so a generated property can't have accessor bodies. If you add them, the build fails with error CS9249. Register the property manually instead.
+- **Error CS9248 on a generated property.** The error "Partial property must have an implementation part" means the generator didn't generate that property. For an attached property, the equivalent error is CS8795. Check that the declaration meets the [requirements](/docs/properties/source-generated-properties#requirements), and that the attribute arguments are valid. For example, `AddOwnerFrom` can't be combined with `Inherits`. For the diagnostic that explains each cause, see [Diagnostics](/docs/properties/source-generated-properties#diagnostics).
 - **Using `SetValue` with a direct property.** Direct properties require `SetAndRaise`. Calling `SetValue` throws an `InvalidOperationException`.
 - **Adding a backing field for a styled property.** Styled properties store values inside the Avalonia property system. If you read from a local field, you will get stale data. Always use `GetValue` and `SetValue`.
 - **Forgetting to call `base.OnPropertyChanged`.** If you override `OnPropertyChanged`, always call the base implementation first so the framework can process the change.
@@ -571,6 +809,8 @@ The following example shows the `IsDimmed` attached property from the previous s
 - [Avalonia property system](/docs/properties): Full reference for styled, direct, and attached properties.
 - [Property value precedence](/docs/properties/value-precedence): How Avalonia resolves competing property values.
 - [Metadata and callbacks](/docs/properties/metadata-and-callbacks): Default values, coercion, and validation.
+- [Source-generated properties](/docs/properties/source-generated-properties): Reference for the source generator attributes, generated code and diagnostics.
+- [`GeneratedStyledPropertyAttribute`](/api/avalonia/generatedstyledpropertyattribute), [`GeneratedDirectPropertyAttribute`](/api/avalonia/generateddirectpropertyattribute) and [`GeneratedAttachedPropertyAttribute`](/api/avalonia/generatedattachedpropertyattribute): API reference for the source generator attributes.
 - [Validation in data binding](/docs/data-binding/binding-validation): Validation approaches available to a view model, and customizing how errors are displayed.
 - [Defining events](/docs/custom-controls/defining-events): Add routed events to your custom controls.
 - [Creating custom controls](/docs/custom-controls): Overview of the custom control types you can add properties to.

@@ -48,7 +48,23 @@ Setting `FontSize` on a parent element applies that value to all descendant text
 
 ## Creating an inherited property
 
-To create a custom property that inherits its value, set `inherits: true` when registering:
+To create a custom property that inherits its value, set `inherits: true` when registering. With the [source generator](/docs/properties/source-generated-properties), set `Inherits = true` on the attribute:
+
+<Tabs groupId="property-registration">
+
+<TabItem value="generated" label="Source generator (12.2+)">
+
+```csharp
+public partial class MyControl : Control
+{
+    [GeneratedStyledProperty(DefaultValue = false, Inherits = true)]
+    public partial bool IsCompact { get; set; }
+}
+```
+
+</TabItem>
+
+<TabItem value="manual" label="Manual registration">
 
 ```csharp
 public class MyControl : Control
@@ -67,11 +83,33 @@ public class MyControl : Control
 }
 ```
 
+</TabItem>
+
+</Tabs>
+
 Now any descendant of `MyControl` can read the `IsCompact` value. If the descendant is also a `MyControl` (or has added ownership of the property), it automatically receives the inherited value.
 
 ### Making the property available to descendants
 
 For descendants of different types to read the inherited property, they need to register ownership:
+
+<Tabs groupId="property-registration">
+
+<TabItem value="generated" label="Source generator (12.2+)">
+
+Set `AddOwnerFrom` to the type that registered the property. Don't set `Inherits` here: inheritance is part of the original registration, and combining `Inherits` with `AddOwnerFrom` is a build error.
+
+```csharp
+public partial class MyChildControl : Control
+{
+    [GeneratedStyledProperty(AddOwnerFrom = typeof(MyControl))]
+    public partial bool IsCompact { get; set; }
+}
+```
+
+</TabItem>
+
+<TabItem value="manual" label="Manual registration">
 
 ```csharp
 public class MyChildControl : Control
@@ -86,6 +124,10 @@ public class MyChildControl : Control
     }
 }
 ```
+
+</TabItem>
+
+</Tabs>
 
 ## Inheritance and `DataContext`
 
@@ -119,4 +161,5 @@ public partial class MainWindow : Window
 
 - [Property system overview](/docs/properties): Overview of property types and registration.
 - [Value precedence](/docs/properties/value-precedence): How inherited values fit into the priority order.
+- [Source-generated properties](/docs/properties/source-generated-properties): Reference for declaring properties with the source generator attributes, including `Inherits` and `AddOwnerFrom`.
 - [Data context](/docs/data-binding/data-context): How the DataContext inherited property works with data binding.
