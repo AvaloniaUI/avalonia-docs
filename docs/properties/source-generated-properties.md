@@ -29,7 +29,11 @@ At build time, the source generator automatically performs property registration
 
 ## Generated styled properties
 
-The [`GeneratedStyledPropertyAttribute`](/api/avalonia/generatedstyledpropertyattribute) class generates and registers a [`StyledProperty<T>`](/api/avalonia/styledproperty-1).
+The `GeneratedStyledPropertyAttribute` class generates a [`StyledProperty<T>`](/api/avalonia/styledproperty-1) registration.
+
+<Tabs>
+
+<TabItem value="declaration" label="Declaration">
 
 ```csharp
 using Avalonia;
@@ -43,6 +47,33 @@ public partial class MyControl : AvaloniaObject
 }
 ```
 
+</TabItem>
+
+<TabItem value="generated" label="Generated property">
+
+```csharp
+partial class MyControl
+{
+#nullable enable annotations
+    /// <summary>
+    /// Defines the <see cref="Header"/> property.
+    /// </summary>
+    public static readonly global::Avalonia.StyledProperty<string?> HeaderProperty =
+        global::Avalonia.AvaloniaProperty.Register<global::SourceGeneratedProperties.ViewModels.MyControl, string?>(nameof(Header));
+
+    public partial string? Header
+    {
+        get => GetValue(HeaderProperty);
+        set => SetValue(HeaderProperty, value);
+    }
+#nullable restore annotations
+}
+```
+
+</TabItem>
+
+</Tabs>
+
 ### Attribute properties
 
 | Property | Type | Description |
@@ -55,60 +86,9 @@ public partial class MyControl : AvaloniaObject
 | `CoerceMethodName` | `string?` | Name of a coercion method. See [Callback methods](#callback-methods). |
 | `AddOwnerFrom` | `Type?` | Reuse an existing property from the specified base type instead of registering a new property. |
 
-### Generated code
+## Generated direct properties
 
-For a styled property `Name` of type `T` declared in the class `Owner`, the generator adds these members:
-
-- A `static readonly StyledProperty<T>` field named `NameProperty`, with the same access modifier as the property. It is initialized by `AvaloniaProperty.Register<Owner, T>(nameof(Name), ...)`, which receives only the attribute properties that are set. With `AddOwnerFrom`, it is initialized by `Source.NameProperty.AddOwner<Owner>(...)` instead.
-- The accessor bodies `get => GetValue(NameProperty);` and `set => SetValue(NameProperty, value);`. A restricted `set` accessor keeps its access modifier.
-
-The following declaration:
-
-```csharp title="RatingControl.cs"
-public partial class RatingControl : Control
-{
-    [GeneratedStyledProperty(
-        ValidateMethodName = nameof(ValidateRating),
-        CoerceMethodName = nameof(CoerceRating))]
-    public partial int Rating { get; set; }
-
-    private static bool ValidateRating(int value) => value >= 0;
-
-    private static int CoerceRating(AvaloniaObject sender, int value) => Math.Min(value, 5);
-}
-```
-
-Generates these members (the namespace and class wrapper are omitted):
-
-```csharp title="MyApp.RatingControl.AvaloniaProperties.g.cs"
-#nullable enable annotations
-/// <summary>
-/// Defines the <see cref="Rating"/> property.
-/// </summary>
-public static readonly global::Avalonia.StyledProperty<int> RatingProperty =
-    global::Avalonia.AvaloniaProperty.Register<global::MyApp.RatingControl, int>(nameof(Rating), validate: ValidateRating, coerce: CoerceRating);
-
-public partial int Rating
-{
-    get => GetValue(RatingProperty);
-    set => SetValue(RatingProperty, value);
-}
-#nullable restore annotations
-```
-
-### Remarks
-
-- A constant default value is converted to the property type in the generated code. For example, `DefaultValue = 100` on a `double` property generates `defaultValue: (double)(100)`.
-- With `AddOwnerFrom`, the values of `DefaultValue`, `DefaultBindingMode`, `CoerceMethodName` and `EnableDataValidation` are passed to `AddOwner` as a `StyledPropertyMetadata<T>`, which overrides the metadata for the containing class. `Inherits` and `ValidateMethodName` are fixed by the original registration, so combining either one with `AddOwnerFrom` is error AVP2002.
-- A restricted `set` accessor only restricts the CLR property. The value can still be set through `SetValue`, styles and bindings, and the analyzer reports warning AVP2101. For a read-only property, use `GeneratedDirectProperty`.
-- The attribute has no change callback. To respond to changes, override `OnPropertyChanged` or register a class handler. See [Responding to property changes](/docs/properties/metadata-and-callbacks#responding-to-property-changes).
-- A default value that isn't a constant can't be set with the attribute. A derived class can still call `OverrideDefaultValue` in its static constructor. Calling `OverrideDefaultValue` for the declaring class itself fails during type initialization with an `InvalidOperationException`, because the registration has already set the metadata for that class.
-
-## GeneratedDirectPropertyAttribute
-
-Generates a [`DirectProperty<TOwner, T>`](/api/avalonia/directproperty-2) registration and a backing field.
-
-### Syntax
+The `GeneratedDirectPropertyAttribute` class generates a [`DirectProperty<TOwner, T>`](/api/avalonia/directproperty-2) registration and backing field.
 
 ```csharp
 [GeneratedDirectProperty(/* attribute properties */)]
