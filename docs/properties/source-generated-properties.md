@@ -1,60 +1,59 @@
 ---
 id: source-generated-properties
 title: Source-generated properties
-description: Reference for the Avalonia property source generator attributes, the code they generate, their requirements and their build diagnostics.
+description: Reference page for Avalonia source generator attributes, the code they generate, their requirements and their build diagnostics.
 doc-type: reference
 ---
 
-_Available since Avalonia 12.2_
+The Avalonia property source generator automatically turns a `partial` member into an Avalonia property. The source generator is included with the core `Avalonia` package.
 
-The Avalonia property source generator turns a `partial` member marked with [`GeneratedStyledProperty`](/api/avalonia/generatedstyledpropertyattribute), [`GeneratedDirectProperty`](/api/avalonia/generateddirectpropertyattribute) or [`GeneratedAttachedProperty`](/api/avalonia/generatedattachedpropertyattribute) into an Avalonia property registration and its accessors. The generator runs at build time and is included in the `Avalonia` package.
+This page is the technical reference for the property source generator, listing attributes, generated code and diagnostics. For task-based guidance on working with properties, see [Defining properties](/docs/custom-controls/defining-properties#generated-or-manual-registration). For how to migrating properties from a WPF project, see [WPF properties migration](/docs/migration/wpf/properties#source-generated-properties).
 
-This page describes each attribute, the code it generates, and the diagnostics that its analyzers report. For a task-based guide, see [Defining properties](/docs/custom-controls/defining-properties#generated-or-manual-registration). To map WPF dependency properties to generated properties, see [WPF properties migration](/docs/migration/wpf/properties#source-generated-properties).
+## Basic usage
+
+At build time, the source generator automatically performs property registration for any `partial` member marked as one of the following:
+
+- `GeneratedStyledProperty` for [styled properties](/docs/custom-controls/defining-properties#styled-properties)
+- `GeneratedDirectProperty` for [direct properties](/docs/custom-controls/defining-properties#direct-properties)
+- `GeneratedAttachedProperty` for [attached properties](/docs/custom-controls/defining-properties#attached-properties)
 
 ## Requirements
 
-| Requirement | Details |
-|---|---|
-| Avalonia version | 12.2 or later. |
-| C# version | 13 or later. See [Language versions](#language-versions). |
-| `partial` modifier | Required on the property or method, and on its containing class. For a nested class, every containing class must also be `partial`. |
-| Containing class | For styled and direct properties, a class that derives from [`AvaloniaObject`](/api/avalonia/avaloniaobject). For attached properties, any class, including a `static` class. An attached property that sets `AddOwnerFrom` needs a class that derives from `AvaloniaObject`. |
-| Generator setting | The `AvaloniaPropertyGeneratorIsEnabled` MSBuild property, which is `true` by default. See [Turning off the generator](#turning-off-the-generator). |
+- **Avalonia version:** 12.2.x or later.
+- **C# version:** 13 or later.*
+- **`partial` modifier:** On the property or method, as well as its containing class.
+- **Containing class:** Styled and direct properties require a class derived from [`AvaloniaObject`](/api/avalonia/avaloniaobject). Attached properties can use any class.
+- **Generator enabled:** The `AvaloniaPropertyGeneratorIsEnabled` MSBuild property must be `True`. It is enabled by default. If desired, you can [disable the generator](#turning-off-the-generator).
 
-### Language versions
+\* The default C# version depends on your .NET target, e.g., .NET 8 uses C# 12 by default. To use a different C# version, set `LangVersion` in the `.csproj` file.
 
-| C# version | Behavior |
-|---|---|
-| 12 or earlier | Not supported. The `partial` modifier on a property is compiler error CS8703, and the analyzer reports AVP2007. |
-| 13 | Supported. A direct property gets a private backing field named after the property, such as `_status` for `Status`. A direct property can't have a property initializer (CS8050). |
-| 14 or later | Supported. A direct property uses the `field` keyword for its backing field, and a property initializer sets its initial value. |
+## Generated styled properties
 
-The default C# version depends on the target framework: C# 12 for .NET 8, C# 13 for .NET 9, and C# 14 for .NET 10. To use a later version, set `LangVersion` in the project file.
-
-## GeneratedStyledPropertyAttribute
-
-Generates a [`StyledProperty<T>`](/api/avalonia/styledproperty-1) registration.
-
-### Syntax
+The [`GeneratedStyledPropertyAttribute`](/api/avalonia/generatedstyledpropertyattribute) class generates and registers a [`StyledProperty<T>`](/api/avalonia/styledproperty-1).
 
 ```csharp
-[GeneratedStyledProperty(/* attribute properties */)]
-public partial T Name { get; set; }
-```
+using Avalonia;
 
-The attribute applies to a `partial` instance property that has a `get` accessor and a `set` accessor. The property can't be `static`, an indexer or init-only, and can't return by reference. Its type can't be a ref struct or a pointer type. The `set` accessor can have a more restrictive access modifier, such as `private set`.
+...
+
+public partial class MyControl : AvaloniaObject
+{
+    [GeneratedStyledProperty]
+    public partial string? Header { get; set; }
+}
+```
 
 ### Attribute properties
 
 | Property | Type | Description |
 |---|---|---|
-| `DefaultValue` | `object?` | The default value. Must be a compile-time constant that converts implicitly to `T`. When not set, the default is the default value of `T`. Corresponds to the `defaultValue` parameter of `AvaloniaProperty.Register`. |
-| `Inherits` | `bool` | Whether descendant elements [inherit the value](/docs/properties/property-value-inheritance). `false` by default. Corresponds to `inherits`. |
-| `DefaultBindingMode` | [`BindingMode`](/api/avalonia/data/bindingmode) | The default binding mode. When not set, the property uses `BindingMode.OneWay`. Corresponds to `defaultBindingMode`. |
-| `EnableDataValidation` | `bool` | Whether the property reports data validation errors. `false` by default. Corresponds to `enableDataValidation`. |
-| `ValidateMethodName` | `string?` | The name of a validation method. See [Callback methods](#callback-methods). Corresponds to `validate`. |
-| `CoerceMethodName` | `string?` | The name of a coercion method. See [Callback methods](#callback-methods). Corresponds to `coerce`. |
-| `AddOwnerFrom` | `Type?` | A type that defines a styled property named `[Name]Property` with the value type `T`. When set, the containing class is added as an owner of that property instead of registering a new one. |
+| `DefaultValue` | `object?` | The property's default value. If unset, the default is the default value of `T` |
+| `Inherits` | `bool` | Whether descendant elements [inherit the property value](/docs/properties/property-value-inheritance). `False` by default. |
+| `DefaultBindingMode` | [`BindingMode`](/api/avalonia/data/bindingmode) | The property's default binding mode. If unset, the property uses `BindingMode.OneWay`. |
+| `EnableDataValidation` | `bool` | Whether the property reports data validation errors. `False` by default. |
+| `ValidateMethodName` | `string?` | Name of a validation method. See [Callback methods](#callback-methods). |
+| `CoerceMethodName` | `string?` | Name of a coercion method. See [Callback methods](#callback-methods). |
+| `AddOwnerFrom` | `Type?` | Reuse an existing property from the specified base type instead of registering a new property. |
 
 ### Generated code
 
