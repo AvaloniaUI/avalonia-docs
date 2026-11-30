@@ -86,16 +86,31 @@ partial class MyControl
 | `CoerceMethodName` | `string?` | Name of a coercion method. See [Callback methods](#callback-methods). |
 | `AddOwnerFrom` | `Type?` | Reuse an existing property from the specified base type instead of registering a new property. |
 
+To implement attribute properties, append them to your auto-generate declaration in the format of `[GeneratedStyledProperty(*attribute properties*)]`, e.g.:
+
+```csharp
+[GeneratedStyledProperty(
+        DefaultValue = 5,
+        ValidateMethodName = nameof(ValidateRating),
+        CoerceMethodName = nameof(CoerceRating))]
+public partial int Rating { get; set; }
+```
+
 ## Generated direct properties
 
 The `GeneratedDirectPropertyAttribute` class generates a [`DirectProperty<TOwner, T>`](/api/avalonia/directproperty-2) registration and backing field.
 
 ```csharp
-[GeneratedDirectProperty(/* attribute properties */)]
-public partial T Name { get; set; }
-```
+using Avalonia;
 
-The property shape rules are the same as for [`GeneratedStyledPropertyAttribute`](#syntax). A `set` accessor with a more restrictive access modifier, such as `private set`, makes the property read-only.
+...
+
+public partial class MyControl : AvaloniaObject
+{
+    [GeneratedDirectProperty]
+    public partial int Index { get; set; }
+}
+```
 
 ### Attribute properties
 
@@ -296,6 +311,18 @@ When the generator doesn't generate a member, the compiler also reports the miss
 | CS8795 | An attached property's `Get` method wasn't generated. See [Diagnostics in command-line builds](#diagnostics-in-command-line-builds). |
 | CS9248 | A styled or direct property wasn't generated. See [Diagnostics in command-line builds](#diagnostics-in-command-line-builds). |
 | CS9249 | A generated property has accessor bodies. |
+
+## Read-only properties
+
+To make a source-generated property read-only, you can change the `set` accessor to the more restrictive `private set`.
+
+```csharp
+public partial class MyControl : AvaloniaObject
+{
+    [GeneratedDirectProperty] // read only
+    public partial int SelectedIndex { get; private set; }
+}
+```
 
 ## See also
 
