@@ -43,7 +43,7 @@ using Avalonia;
 public partial class MyControl : AvaloniaObject
 {
     [GeneratedStyledProperty]
-    public partial string? Header { get; set; }
+    public partial int Rating { get; set; }
 }
 ```
 
@@ -56,15 +56,15 @@ partial class MyControl
 {
 #nullable enable annotations
     /// <summary>
-    /// Defines the <see cref="Header"/> property.
+    /// Defines the <see cref="Rating"/> property.
     /// </summary>
-    public static readonly global::Avalonia.StyledProperty<string?> HeaderProperty =
-        global::Avalonia.AvaloniaProperty.Register<global::SourceGeneratedProperties.ViewModels.MyControl, string?>(nameof(Header));
+    public static readonly global::Avalonia.StyledProperty<int> RatingProperty =
+        global::Avalonia.AvaloniaProperty.Register<global::SourceGeneratedProperties.ViewModels.MyControl, int>(nameof(Rating));
 
-    public partial string? Header
+    public partial int Rating
     {
-        get => GetValue(HeaderProperty);
-        set => SetValue(HeaderProperty, value);
+        get => GetValue(RatingProperty);
+        set => SetValue(RatingProperty, value);
     }
 #nullable restore annotations
 }
@@ -76,17 +76,7 @@ partial class MyControl
 
 ### Attribute properties
 
-| Property | Type | Description |
-|---|---|---|
-| `DefaultValue` | `object?` | The property's default value. If unset, the default is the default value of `T` |
-| `Inherits` | `bool` | Whether descendant elements [inherit the property value](/docs/properties/property-value-inheritance). `False` by default. |
-| `DefaultBindingMode` | [`BindingMode`](/api/avalonia/data/bindingmode) | The property's default binding mode. If unset, the property uses `BindingMode.OneWay`. |
-| `EnableDataValidation` | `bool` | Whether the property reports data validation errors. `False` by default. |
-| `ValidateMethodName` | `string?` | Name of a validation method. See [Callback methods](#callback-methods). |
-| `CoerceMethodName` | `string?` | Name of a coercion method. See [Callback methods](#callback-methods). |
-| `AddOwnerFrom` | `Type?` | Reuse an existing property from the specified base type instead of registering a new property. |
-
-To implement attribute properties, append them to your auto-generate declaration in the format of `[GeneratedStyledProperty(*attribute properties*)]`, e.g.:
+To implement attribute properties, append them to your source generation declaration in the format of `[GeneratedStyledProperty(/* attribute properties */)]`, e.g.:
 
 ```csharp
 [GeneratedStyledProperty(
@@ -96,9 +86,23 @@ To implement attribute properties, append them to your auto-generate declaration
 public partial int Rating { get; set; }
 ```
 
+| Property | Type | Description |
+|---|---|---|
+| `DefaultValue` | `object?` | The property's default value. If unset, the default is the default value of `T` |
+| `Inherits` | `bool` | Whether descendant elements [inherit the property value](/docs/properties/property-value-inheritance). `false` by default. |
+| `DefaultBindingMode` | [`BindingMode`](/api/avalonia/data/bindingmode) | The property's default binding mode. If unset, the property uses `BindingMode.OneWay`. |
+| `EnableDataValidation` | `bool` | Whether the property reports data validation errors. `false` by default. |
+| `ValidateMethodName` | `string?` | Name of a validation method. See [Callback methods](#callback-methods). |
+| `CoerceMethodName` | `string?` | Name of a coercion method. See [Callback methods](#callback-methods). |
+| `AddOwnerFrom` | `Type?` | Reuse an existing property from the specified base type instead of registering a new property. |
+
 ## Generated direct properties
 
 The `GeneratedDirectPropertyAttribute` class generates a [`DirectProperty<TOwner, T>`](/api/avalonia/directproperty-2) registration and backing field.
+
+<Tabs>
+
+<TabItem value="declaration" label="Declaration">
 
 ```csharp
 using Avalonia;
@@ -112,57 +116,51 @@ public partial class MyControl : AvaloniaObject
 }
 ```
 
+</TabItem>
+
+<TabItem value="generated" label="Generated property">
+
+```csharp
+partial class MyControl
+{
+#nullable enable annotations
+          /// <summary>
+          /// Defines the <see cref="Index"/> property.
+          /// </summary>
+          public static readonly global::Avalonia.DirectProperty<global::SourceGeneratedProperties.ViewModels.MyControl, int> IndexProperty =
+              global::Avalonia.AvaloniaProperty.RegisterDirect<global::SourceGeneratedProperties.ViewModels.MyControl, int>(nameof(Index), static o => o.Index,
+  static (o, v) => o.Index = v);
+
+          public partial int Index
+          {
+              get => field;
+              set => SetAndRaise(IndexProperty, ref field, value);
+          }
+#nullable restore annotations
+}
+```
+
+</TabItem>
+
+</Tabs>
+
 ### Attribute properties
+
+To implement attribute properties, append them to your source generation declaration in the format of `[GeneratedDirectProperty(/* attribute properties */)]`, e.g.:
+
+```csharp
+[GeneratedDirectProperty(
+        UnsetValue = 0,
+        EnableDataValidation=true)]
+public partial int Index { get; set; }
+```
 
 | Property | Type | Description |
 |---|---|---|
-| `UnsetValue` | `object?` | The value of the property after it is cleared, for example with `ClearValue`. Must be a compile-time constant that converts implicitly to `T`. Corresponds to the `unsetValue` parameter of `AvaloniaProperty.RegisterDirect`. |
-| `DefaultBindingMode` | [`BindingMode`](/api/avalonia/data/bindingmode) | The default binding mode. When not set, the property uses `BindingMode.OneWay`. Corresponds to `defaultBindingMode`. |
-| `EnableDataValidation` | `bool` | Whether the property reports data validation errors. `false` by default. Corresponds to `enableDataValidation`. |
-| `AddOwnerFrom` | `Type?` | A type that defines a direct property named `[Name]Property` with the value type `T`. When set, the containing class is added as an owner of that property instead of registering a new one. |
-
-### Generated code
-
-For a direct property `Name` of type `T` declared in the class `Owner`, the generator adds these members:
-
-- A `static readonly DirectProperty<Owner, T>` field named `NameProperty`, with the same access modifier as the property. It is initialized by `AvaloniaProperty.RegisterDirect<Owner, T>(nameof(Name), getter, setter, ...)`. The setter delegate is left out when the `set` accessor has a restricted access modifier, which makes the property read-only. With `AddOwnerFrom`, it is initialized by `Source.NameProperty.AddOwner<Owner>(getter, setter, ...)` instead.
-- A backing field. In C# 14 or later, this is the `field` keyword. In C# 13, it is a private field named `_name`.
-- The accessor bodies `get => field;` and `set => SetAndRaise(NameProperty, ref field, value);`.
-
-The following declaration:
-
-```csharp title="MyControl.cs"
-public partial class MyControl : Control
-{
-    [GeneratedDirectProperty]
-    public partial string? Status { get; set; }
-}
-```
-
-Generates these members in C# 14 (the namespace and class wrapper are omitted):
-
-```csharp title="MyApp.MyControl.AvaloniaProperties.g.cs"
-#nullable enable annotations
-/// <summary>
-/// Defines the <see cref="Status"/> property.
-/// </summary>
-public static readonly global::Avalonia.DirectProperty<global::MyApp.MyControl, string?> StatusProperty =
-    global::Avalonia.AvaloniaProperty.RegisterDirect<global::MyApp.MyControl, string?>(nameof(Status), static o => o.Status, static (o, v) => o.Status = v);
-
-public partial string? Status
-{
-    get => field;
-    set => SetAndRaise(StatusProperty, ref field, value);
-}
-#nullable restore annotations
-```
-
-### Remarks
-
-- The initial value comes from a property initializer, such as `= "Ready"`, which requires C# 14. `UnsetValue` doesn't set the initial value.
-- Direct properties don't support validation or coercion callbacks.
-- The generated accessors can't contain other code. Giving a generated property accessor bodies is compiler error CS9249. A property whose setter checks or changes the value needs manual registration.
-- In C# 13, a field that has the same name as the generated backing field causes compiler error CS0102 in the generated code.
+| `UnsetValue` | `object?` | The property's value after it is cleared, for example with `ClearValue`. Does not set the initial value. |
+| `DefaultBindingMode` | [`BindingMode`](/api/avalonia/data/bindingmode) | The property's default binding mode. If unset, the property uses `BindingMode.OneWay`. |
+| `EnableDataValidation` | `bool` | Whether the property reports data validation errors. `false` by default. |
+| `AddOwnerFrom` | `Type?` | Reuse an existing property from the specified base type instead of registering a new property. |
 
 ## GeneratedAttachedPropertyAttribute
 
