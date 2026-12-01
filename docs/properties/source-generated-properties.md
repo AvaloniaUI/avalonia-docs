@@ -286,30 +286,21 @@ The analyzers included in the `Avalonia` package report the following diagnostic
 
 | ID | Severity | Reported when | Generated |
 |---|---|---|---|
-| AVP2001 | Error | A styled or direct property is declared in a class that doesn't derive from `AvaloniaObject`, or an attached property that sets `AddOwnerFrom` is declared in such a class. | No |
-| AVP2002 | Error | `Inherits` or `ValidateMethodName` is combined with `AddOwnerFrom`, or a member has more than one of the generator attributes. | No |
-| AVP2003 | Error | The `DefaultValue` or `UnsetValue` constant doesn't convert implicitly to the property type. This includes `null` for a non-nullable value type. | No |
-| AVP2004 | Error | The `AddOwnerFrom` type, including its base classes, has no static `[Name]Property` member of the same kind and value type. | No |
-| AVP2005 | Error | A method marked with `GeneratedAttachedProperty` doesn't have the required [shape](#syntax-2). | No |
-| AVP2006 | Error | A `ValidateMethodName` or `CoerceMethodName` value doesn't resolve to a matching [callback method](#callback-methods). | Yes, without the callback, unless the name isn't a valid identifier |
+| AVP2001 | Error | A styled or direct property is declared in a class that does not derive from `AvaloniaObject`, or<br /><br />An attached property that sets `AddOwnerFrom` is declared in a class that does not derive from `AvaloniaObject`. | No |
+| AVP2002 | Error | `Inherits` or `ValidateMethodName` is combined with `AddOwnerFrom`. | No |
+| AVP2003 | Error | The `DefaultValue` or `UnsetValue` is incompatible with the property type. This includes `null` for a non-nullable type. | No |
+| AVP2004 | Error | The `AddOwnerFrom` type has no static `[Name]Property` member of the same kind and value type. | No |
+| AVP2005 | Error | A method marked with `GeneratedAttachedProperty` does not follow the [required convention](#generated-attached-properties). | No |
+| AVP2006 | Error | A `ValidateMethodName` or `CoerceMethodName` value does not resolve to a matching [callback method](#callback-methods). | Yes, without the callback |
 | AVP2007 | Error | The member or a containing class isn't `partial`, or the language version is earlier than C# 13. | No |
-| AVP2008 | Error | A property marked with `GeneratedStyledProperty` or `GeneratedDirectProperty` doesn't have the required [shape](#syntax). | No |
-| AVP2100 | Warning | The property name ends with `Property`, so the generated field name ends with `PropertyProperty`. | Yes |
+| AVP2008 | Error | A property marked with [`GeneratedStyledProperty`](#generated-styled-properties) or [`GeneratedDirectProperty`](#generated-direct-properties) does not follow the required conventions. | No |
+| AVP2100 | Warning | The property name ends with `Property`. This means the generated field name ends with `PropertyProperty`. | Yes |
 | AVP2101 | Warning | A styled property's `set` accessor has a more restrictive access modifier than the property. | Yes |
-| AVP2102 | Hidden | A manually registered property could be converted to a generated property. Reported only for C# 13 or later. | Not applicable |
+| AVP2102 | Hidden | A manually registered property could be converted to a generated property. | Not applicable |
 
-### Related compiler errors
-
-| Error | Cause |
-|---|---|
-| CS0102 | In C# 13, the class already has a field with the name of the generated backing field. |
-| CS0182 | An attribute property, such as `DefaultValue`, is set to a value that isn't a compile-time constant. |
-| CS0751 | The containing class isn't `partial`. |
-| CS8050 | A direct property has a property initializer in C# 13. |
-| CS8703 | The language version is C# 12 or earlier. |
-| CS8795 | An attached property's `Get` method wasn't generated. See [Diagnostics in command-line builds](#diagnostics-in-command-line-builds). |
-| CS9248 | A styled or direct property wasn't generated. See [Diagnostics in command-line builds](#diagnostics-in-command-line-builds). |
-| CS9249 | A generated property has accessor bodies. |
+:::caution
+Command-line builds may not report these analyzer diagnostics. Instead, you may receive only a C# compiler diagnostic. For details of `CS` diagnostics, see the [.NET documentation](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/compiler-messages/feature-version-errors).
+:::
 
 ## See also
 
