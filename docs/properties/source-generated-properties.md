@@ -11,7 +11,7 @@ This page is the technical reference for the property source generator, listing 
 
 ## Basic usage
 
-At build time, the source generator automatically performs property registration for any `partial` member marked as one of the following:
+At build time, the source generator automatically performs property registration for a `partial` member marked as one of the following:
 
 - `GeneratedStyledProperty` for [styled properties](/docs/custom-controls/defining-properties#styled-properties)
 - `GeneratedDirectProperty` for [direct properties](/docs/custom-controls/defining-properties#direct-properties)
@@ -43,7 +43,7 @@ using Avalonia;
 public partial class MyControl : AvaloniaObject
 {
     [GeneratedStyledProperty]
-    public partial int Rating { get; set; }
+    public partial double CornerRadius { get; set; }
 }
 ```
 
@@ -56,15 +56,15 @@ partial class MyControl
 {
 #nullable enable annotations
     /// <summary>
-    /// Defines the <see cref="Rating"/> property.
+    /// Defines the <see cref="CornerRadius"/> property.
     /// </summary>
-    public static readonly global::Avalonia.StyledProperty<int> RatingProperty =
-        global::Avalonia.AvaloniaProperty.Register<global::SourceGeneratedProperties.ViewModels.MyControl, int>(nameof(Rating));
+    public static readonly global::Avalonia.StyledProperty<double> CornerRadiusProperty =
+        global::Avalonia.AvaloniaProperty.Register<global::SourceGeneratedProperties.ViewModels.MyControl, double>(nameof(CornerRadius));
 
-    public partial int Rating
+    public partial double CornerRadius
     {
-        get => GetValue(RatingProperty);
-        set => SetValue(RatingProperty, value);
+        get => GetValue(CornerRadiusProperty);
+        set => SetValue(CornerRadiusProperty, value);
     }
 #nullable restore annotations
 }
@@ -79,16 +79,13 @@ partial class MyControl
 To implement attribute properties, append them to your source generation declaration in the format of `[GeneratedStyledProperty(/* attribute properties */)]`, e.g.:
 
 ```csharp
-[GeneratedStyledProperty(
-        DefaultValue = 5,
-        ValidateMethodName = nameof(ValidateRating),
-        CoerceMethodName = nameof(CoerceRating))]
-public partial int Rating { get; set; }
+[GeneratedStyledProperty(DefaultValue = 0.0)]
+public partial double CornerRadius { get; set; }
 ```
 
 | Property | Type | Description |
 |---|---|---|
-| `DefaultValue` | `object?` | The property's default value. If unset, the default is the default value of `T` |
+| `DefaultValue` | `object?` | The property's default value. If unset, the default is the default value of `T`. |
 | `Inherits` | `bool` | Whether descendant elements [inherit the property value](/docs/properties/property-value-inheritance). `false` by default. |
 | `DefaultBindingMode` | [`BindingMode`](/api/avalonia/data/bindingmode) | The property's default binding mode. If unset, the property uses `BindingMode.OneWay`. |
 | `EnableDataValidation` | `bool` | Whether the property reports data validation errors. `false` by default. |
@@ -112,7 +109,7 @@ using Avalonia;
 public partial class MyControl : AvaloniaObject
 {
     [GeneratedDirectProperty]
-    public partial int Index { get; set; }
+    public partial string? Status { get; set; }
 }
 ```
 
@@ -124,18 +121,18 @@ public partial class MyControl : AvaloniaObject
 partial class MyControl
 {
 #nullable enable annotations
-          /// <summary>
-          /// Defines the <see cref="Index"/> property.
-          /// </summary>
-          public static readonly global::Avalonia.DirectProperty<global::SourceGeneratedProperties.ViewModels.MyControl, int> IndexProperty =
-              global::Avalonia.AvaloniaProperty.RegisterDirect<global::SourceGeneratedProperties.ViewModels.MyControl, int>(nameof(Index), static o => o.Index,
-  static (o, v) => o.Index = v);
+    /// <summary>
+    /// Defines the <see cref="Status"/> property.
+    /// </summary>
+    public static readonly global::Avalonia.DirectProperty<global::SourceGeneratedProperties.ViewModels.MyControl, string?> StatusProperty =
+        global::Avalonia.AvaloniaProperty.RegisterDirect<global::SourceGeneratedProperties.ViewModels.MyControl, string?>(nameof(Status), static o => o.Status,
+static (o, v) => o.Status = v);
 
-          public partial int Index
-          {
-              get => field;
-              set => SetAndRaise(IndexProperty, ref field, value);
-          }
+    public partial string? Status
+    {
+        get => field;
+        set => SetAndRaise(StatusProperty, ref field, value);
+    }
 #nullable restore annotations
 }
 ```
@@ -149,9 +146,7 @@ partial class MyControl
 To implement attribute properties, append them to your source generation declaration in the format of `[GeneratedDirectProperty(/* attribute properties */)]`, e.g.:
 
 ```csharp
-[GeneratedDirectProperty(
-        UnsetValue = 0,
-        EnableDataValidation=true)]
+[GeneratedDirectProperty(UnsetValue="Pending")]
 public partial int Index { get; set; }
 ```
 
@@ -162,93 +157,115 @@ public partial int Index { get; set; }
 | `EnableDataValidation` | `bool` | Whether the property reports data validation errors. `false` by default. |
 | `AddOwnerFrom` | `Type?` | Reuse an existing property from the specified base type instead of registering a new property. |
 
-## GeneratedAttachedPropertyAttribute
+### Read-only
 
-Generates an [`AttachedProperty<T>`](/api/avalonia/attachedproperty-1) registration, the body of the `Get` method, and a `Set` method.
-
-### Syntax
+To make a source-generated direct property read-only, use `private set` for the `set` accessor.
 
 ```csharp
-[GeneratedAttachedProperty(/* attribute properties */)]
-public static partial T GetName(THost element);
+public partial class MyControl : AvaloniaObject
+{
+    [GeneratedDirectProperty] // read only
+    public partial string? CurrentStatus { get; private set; }
+}
 ```
 
-The attribute applies to a `static partial` method whose name is `Get` followed by the property name. The method has exactly one parameter, passed by value, whose type derives from `AvaloniaObject`. The method returns a value, not by reference, and can't be generic.
+## Generated attached properties
 
-### Attribute properties
+The `GeneratedAttachedPropertyAttribute` class generates an [`AttachedProperty<T>`](/api/avalonia/attachedproperty-1) registration, along with `Get` and `Set` methods.
 
-| Property | Type | Description |
-|---|---|---|
-| `DefaultValue` | `object?` | The default value. Must be a compile-time constant that converts implicitly to `T`. When not set, the default is the default value of `T`. Corresponds to the `defaultValue` parameter of `AvaloniaProperty.RegisterAttached`. |
-| `Inherits` | `bool` | Whether descendant elements [inherit the value](/docs/properties/property-value-inheritance). `false` by default. Corresponds to `inherits`. |
-| `DefaultBindingMode` | [`BindingMode`](/api/avalonia/data/bindingmode) | The default binding mode. When not set, the property uses `BindingMode.OneWay`. Corresponds to `defaultBindingMode`. |
-| `ValidateMethodName` | `string?` | The name of a validation method. See [Callback methods](#callback-methods). Corresponds to `validate`. |
-| `CoerceMethodName` | `string?` | The name of a coercion method. See [Callback methods](#callback-methods). Corresponds to `coerce`. |
-| `AddOwnerFrom` | `Type?` | A type that defines an attached property named `[Name]Property` with the value type `T`. When set, the containing class is added as an owner of that property instead of registering a new one. |
+Unlike [styled](#generated-styled-properties) and [direct](#generated-direct-properties) property generations, attached property generation requires a `static partial` method whose name is prefixed with `Get`. The example below demonstrates this convention with a `GetIsDimmed` attached property. This method name is extrapolated to give the `IsDimmed` property, the `IsDimmedProperty` field and the `SetIsDimmed` method.
 
-### Generated code
+<Tabs>
 
-For a method `GetName` that returns `T` and takes a `THost` parameter, declared in the class `Owner`, the generator adds these members:
+<TabItem value="declaration" label="Declaration">
 
-- A `static readonly AttachedProperty<T>` field named `NameProperty`, with the same access modifier as the method. It is initialized by `AvaloniaProperty.RegisterAttached<Owner, THost, T>("Name", ...)`. When `Owner` is a `static` class, it is initialized by `AvaloniaProperty.RegisterAttached<THost, T>("Name", typeof(Owner), ...)` instead, because a static class can't be a type argument. With `AddOwnerFrom`, it is initialized by `Source.NameProperty.AddOwner<Owner>(...)`.
-- The body of `GetName`, which calls `GetValue(NameProperty)` on the parameter.
-- A `SetName(THost element, T value)` method with the same access modifier, which calls `SetValue(NameProperty, value)` on the element.
+```csharp
+using Avalonia;
 
-The following declaration:
+...
 
-```csharp title="DimExtensions.cs"
-public static partial class DimExtensions
+public partial class MyControl : AvaloniaObject
 {
     [GeneratedAttachedProperty]
     public static partial bool GetIsDimmed(Control element);
 }
 ```
 
-Generates these members (the namespace and class wrapper are omitted):
+</TabItem>
 
-```csharp title="MyApp.DimExtensions.AvaloniaProperties.g.cs"
+<TabItem value="generated" label="Generated property">
+
+```csharp
+partial class MyControl
+{
 #nullable enable annotations
-/// <summary>
-/// Defines the <c>IsDimmed</c> attached property.
-/// </summary>
-public static readonly global::Avalonia.AttachedProperty<bool> IsDimmedProperty =
-    global::Avalonia.AvaloniaProperty.RegisterAttached<global::Avalonia.Controls.Control, bool>("IsDimmed", typeof(global::MyApp.DimExtensions));
+    /// <summary>
+    /// Defines the <c>IsDimmed</c> attached property.
+    /// </summary>
+    public static readonly global::Avalonia.AttachedProperty<bool> IsDimmedProperty =
+        global::Avalonia.AvaloniaProperty.RegisterAttached<global::Avalonia.Controls.Control, bool>("IsDimmed", typeof(global::MyApp.DimExtensions));
 
-public static partial bool GetIsDimmed(global::Avalonia.Controls.Control element)
-    => element.GetValue(IsDimmedProperty);
+    public static partial bool GetIsDimmed(global::Avalonia.Controls.Control element)
+        => element.GetValue(IsDimmedProperty);
 
-/// <summary>
-/// Sets the value of the <see cref="IsDimmedProperty"/> attached property on the specified object.
-/// </summary>
-public static void SetIsDimmed(global::Avalonia.Controls.Control element, bool value)
-    => element.SetValue(IsDimmedProperty, value);
+    /// <summary>
+    /// Sets the value of the <see cref="IsDimmedProperty"/> attached property on the specified object.
+    /// </summary>
+    public static void SetIsDimmed(global::Avalonia.Controls.Control element, bool value)
+        => element.SetValue(IsDimmedProperty, value);
 #nullable restore annotations
+}
 ```
 
-### Remarks
+</TabItem>
 
-- The parameter type, `THost`, determines which objects the property can be set on.
-- The property name comes from the method name. `GetIsDimmed` defines the property `IsDimmed`, the field `IsDimmedProperty` and the method `SetIsDimmed`.
-- XAML sets a generated attached property in the same way as a manually registered one, for example `local:DimExtensions.IsDimmed="True"`.
-- With `AddOwnerFrom`, the containing class must derive from `AvaloniaObject`, because `AddOwner` requires it. Otherwise, the analyzer reports error AVP2001.
+</Tabs>
 
-## Callback methods
+### Attribute properties
 
-`ValidateMethodName` and `CoerceMethodName` name a static method that the generator passes to the registration.
+To implement attribute properties, append them to your source generation declaration in the format of `[GeneratedAttachedProperty(/* attribute properties */)]`, e.g.:
+
+```csharp
+[GeneratedAttachedProperty(
+    DefaultValue = false,
+    ValidateMethodName = nameof(ValidateIsDimmed),
+    CoerceMethodName = nameof(CoerceIsDimmed))]
+public static partial int GetOrder(Visual element);
+```
+
+| Property | Type | Description |
+|---|---|---|
+| `DefaultValue` | `object?` | The property's default value. If unset, the default is the default value of `T`. |
+| `Inherits` | `bool` | Whether descendant elements [inherit the property value](/docs/properties/property-value-inheritance). `false` by default. |
+| `DefaultBindingMode` | [`BindingMode`](/api/avalonia/data/bindingmode) | The property's default binding mode. If unset, the property uses `BindingMode.OneWay`. |
+| `ValidateMethodName` | `string?` | Name of a validation method. See [Callback methods](#callback-methods). |
+| `CoerceMethodName` | `string?` | Name of a coercion method. See [Callback methods](#callback-methods). |
+| `AddOwnerFrom` | `Type?` | Reuse an existing property from the specified base type instead of registering a new property. |
+
+## Validate and coerce callbacks
+
+[Styled](#generated-styled-properties) and [attached](#generated-attached-properties) property generations can have validation and coercion methods. `ValidateMethodName` and `CoerceMethodName` name the respective static methods that the generator passes to the registration.
 
 | Callback | Required signature |
 |---|---|
 | Validation | `static bool Method(T value)` |
 | Coercion | `static T Method(AvaloniaObject sender, T value)` |
 
-The generator looks for the method by name in the containing class, and then in its base classes. The method must be `static`, non-generic and accessible from the containing class. Its parameter and return types must match `T`, and when both types have nullable annotations, the annotations must also match. Methods in other classes aren't found, even with a qualified `nameof` expression, because `nameof` produces only the method name.
-
-If no matching method is found, the analyzer reports error AVP2006, and the generator leaves the callback out of the registration. A name that isn't a valid C# identifier also causes AVP2006, and in that case the property isn't generated.
-
-Passing the name with `nameof` keeps the attribute in sync when the method is renamed:
-
 ```csharp
-[GeneratedStyledProperty(CoerceMethodName = nameof(CoerceRating))]
+[GeneratedStyledProperty(
+    ValidateMethodName = nameof(ValidateCornerRadius),
+    CoerceMethodName = nameof(CoerceCornerRadius))]
+
+private static bool ValidateCornerRadius(int value)
+    {
+        // Validation logic
+    }
+
+private static int CoerceCornerRadius(AvaloniaObject sender, int value)
+    {
+        // Coercion logic
+    }
+
 ```
 
 ## Generated source files
@@ -309,18 +326,6 @@ When the generator doesn't generate a member, the compiler also reports the miss
 | CS8795 | An attached property's `Get` method wasn't generated. See [Diagnostics in command-line builds](#diagnostics-in-command-line-builds). |
 | CS9248 | A styled or direct property wasn't generated. See [Diagnostics in command-line builds](#diagnostics-in-command-line-builds). |
 | CS9249 | A generated property has accessor bodies. |
-
-## Read-only properties
-
-To make a source-generated property read-only, you can change the `set` accessor to the more restrictive `private set`.
-
-```csharp
-public partial class MyControl : AvaloniaObject
-{
-    [GeneratedDirectProperty] // read only
-    public partial int SelectedIndex { get; private set; }
-}
-```
 
 ## See also
 
