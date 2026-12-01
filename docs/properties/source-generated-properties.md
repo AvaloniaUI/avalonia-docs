@@ -11,11 +11,13 @@ This page is the technical reference for the property source generator, listing 
 
 ## Basic usage
 
-At build time, the source generator automatically performs property registration for a `partial` member marked as one of the following:
+At build time, the source generator automatically creates properties from `partial` members marked as one of the following:
 
 - `GeneratedStyledProperty` for [styled properties](/docs/custom-controls/defining-properties#styled-properties)
 - `GeneratedDirectProperty` for [direct properties](/docs/custom-controls/defining-properties#direct-properties)
 - `GeneratedAttachedProperty` for [attached properties](/docs/custom-controls/defining-properties#attached-properties)
+
+The generator writes one new file per containing class, in the format of `[Namespace].[Class].AvaloniaProperties.g.cs`. For example, if your namespace `MyApp` has a custom control `MyControl` containing three custom properties, the generated code of all three properties are written to `MyApp.MyControl.AvaloniaProperties.g.cs`. You can save copies of the generated files by setting `EmitCompilerGeneratedFiles` to `true` in the `.csproj` file.
 
 ## Requirements
 
@@ -23,7 +25,7 @@ At build time, the source generator automatically performs property registration
 - **C# version:** 13 or later.*
 - **`partial` modifier:** On the property or method, as well as its containing class.
 - **Containing class:** Styled and direct properties require a class derived from [`AvaloniaObject`](/api/avalonia/avaloniaobject). Attached properties can use any class.
-- **Generator enabled:** The `AvaloniaPropertyGeneratorIsEnabled` MSBuild property must be `True`. It is enabled by default. If desired, you can [disable the generator](#turning-off-the-generator).
+- **Generator enabled:** The `AvaloniaPropertyGeneratorIsEnabled` MSBuild property must be `true`. It is enabled by default. If desired, you can [disable the generator](#turning-off-the-generator).
 
 \* The default C# version depends on your .NET target, e.g., .NET 8 uses C# 12 by default. To use a different C# version, set `LangVersion` in the `.csproj` file.
 
