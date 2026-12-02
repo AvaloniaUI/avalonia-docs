@@ -148,7 +148,23 @@ string
 
 | Name | Description |
 | --- | --- |
+| [IsDedicatedAllocation](#uid-122477d2a1) | Whether the exported memory was allocated with VkMemoryDedicatedAllocateInfo. Importers must match the exporter. When null, the Vulkan importer assumes a dedicated allocation and the OpenGL importer assumes a non-dedicated one. |
 | [Layout](#uid-bb59bf7750) | The VkImageLayout the underlying memory is currently in. |
+
+<section className="apiref-page__member-entry">
+
+<span id="uid-122477d2a1"></span>
+
+### IsDedicatedAllocation Property
+
+Whether the exported memory was allocated with VkMemoryDedicatedAllocateInfo. Importers must match the exporter.
+When null, the Vulkan importer assumes a dedicated allocation and the OpenGL importer assumes a non-dedicated one.
+
+```csharp
+public Nullable<bool> IsDedicatedAllocation { get; set; }
+```
+
+</section>
 
 <section className="apiref-page__member-entry">
 

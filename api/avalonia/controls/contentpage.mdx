@@ -123,7 +123,7 @@ public ContentPage()
 | Name | Description |
 | --- | --- |
 | [ActualThemeVariant](../styledelement.mdx#uid-776bcbe4bf) | Gets the UI theme that is currently used by the element, which might be different than the RequestedThemeVariantProperty. Inherited from [StyledElement](../styledelement.mdx). |
-| [AutomaticallyApplySafeAreaPadding](#uid-537f9f661b) | Gets or sets whether safe-area padding is automatically applied to the content presenter. |
+| [AutomaticallyApplySafeAreaPadding](#uid-537f9f661b) | Gets or sets whether safe-area padding is applied automatically to the page. |
 | [BackdropEffect](../visual.mdx#uid-887ee2655e) | Gets or sets the effect that is applied to what is drawn behind this visual. Inherited from [Visual](../visual.mdx). |
 | [BackdropEffectBoundsSource](../visual.mdx#uid-75361af092) | Gets or sets which bounds of this visual the backdrop effect is limited to. Inherited from [Visual](../visual.mdx). |
 | [BackdropEffectCache](../visual.mdx#uid-503dfd717a) | Gets or sets whether the backdrop effect keeps a snapshot of what is behind this visual, or reads it again on every draw. When null, the compositor chooses. Inherited from [Visual](../visual.mdx). |
@@ -222,11 +222,17 @@ public ContentPage()
 
 ### AutomaticallyApplySafeAreaPadding Property
 
-Gets or sets whether safe-area padding is automatically applied to the content presenter.
+Gets or sets whether safe-area padding is applied automatically to the page.
 
 ```csharp
 public bool AutomaticallyApplySafeAreaPadding { get; set; }
 ```
+
+#### Remarks
+
+When enabled (the default), [Avalonia.Controls.Page.SafeAreaPadding](xref:Avalonia.Controls.Page.SafeAreaPadding) is absorbed by the command
+bars on the edges they occupy and by the content on the remaining edges. Disable this when
+the application manages safe-area insets itself.
 
 </section>
 

@@ -67,6 +67,12 @@ This class implements the following pseudo-classes:
 
 - :selected - Set when the row is selected
 
+To use a derived row class, override [Avalonia.Controls.Primitives.TreeDataGridElementFactory.CreateElement(object)](xref:Avalonia.Controls.Primitives.TreeDataGridElementFactory.CreateElement%28System.Object%29)
+to create it, and assign that factory to [Avalonia.Controls.TreeDataGrid.ElementFactory](xref:Avalonia.Controls.TreeDataGrid.ElementFactory).
+A derived class does not
+pick up the [TreeDataGridRow](xref:Avalonia.Controls.Primitives.TreeDataGridRow) control theme unless it overrides
+[Avalonia.StyledElement.StyleKeyOverride](xref:Avalonia.StyledElement.StyleKeyOverride) to return `typeof(TreeDataGridRow)`.
+
 ## Constructors
 
 | Name | Description |
