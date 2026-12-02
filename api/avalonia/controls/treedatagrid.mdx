@@ -438,7 +438,7 @@ bool
 | [DesiredSize](../layout/layoutable.mdx#uid-5eb61af32f) | Gets the size that this element computed during the measure pass of the layout process. Inherited from [Layoutable](../layout/layoutable.mdx). |
 | [Dispatcher](../avaloniaobject.mdx#uid-b25fa51632) | Returns the [Avalonia.AvaloniaObject.Dispatcher](xref:Avalonia.AvaloniaObject.Dispatcher) that this [Avalonia.AvaloniaObject](xref:Avalonia.AvaloniaObject) is associated with. Inherited from [AvaloniaObject](../avaloniaobject.mdx). |
 | [Effect](../visual.mdx#uid-65e2be6b7c) | Gets or sets the effect of the control. Inherited from [Visual](../visual.mdx). |
-| [ElementFactory](#uid-db718a58f6) | Gets the element factory used to create UI elements for the [TreeDataGrid](xref:Avalonia.Controls.TreeDataGrid). |
+| [ElementFactory](#uid-db718a58f6) | Gets or sets the element factory used to create UI elements for the [TreeDataGrid](xref:Avalonia.Controls.TreeDataGrid). |
 | [FlowDirection](../visual.mdx#uid-c7929bde53) | Gets or sets the text flow direction. Inherited from [Visual](../visual.mdx). |
 | [Focusable](../input/inputelement.mdx#uid-20168c45b2) | Gets or sets a value indicating whether the control can receive focus. Inherited from [InputElement](../input/inputelement.mdx). |
 | [FocusAdorner](control.mdx#uid-96de66ccc5) | Gets or sets the control's focus adorner. Inherited from [Control](control.mdx). |
@@ -679,7 +679,7 @@ This property can be populated in XAML or read from the [Avalonia.Controls.TreeD
 
 ### ElementFactory Property
 
-Gets the element factory used to create UI elements for the [TreeDataGrid](xref:Avalonia.Controls.TreeDataGrid).
+Gets or sets the element factory used to create UI elements for the [TreeDataGrid](xref:Avalonia.Controls.TreeDataGrid).
 
 ```csharp
 public Avalonia.Controls.Primitives.TreeDataGridElementFactory ElementFactory { get; set; }
@@ -688,7 +688,19 @@ public Avalonia.Controls.Primitives.TreeDataGridElementFactory ElementFactory { 
 #### Remarks
 
 The element factory is responsible for creating the visual elements that represent
-rows, cells, and other components of the [TreeDataGrid](xref:Avalonia.Controls.TreeDataGrid).
+rows, cells, and other components of the [TreeDataGrid](xref:Avalonia.Controls.TreeDataGrid). If the property is not set, it
+is created on first access by calling [Avalonia.Controls.TreeDataGrid.CreateDefaultElementFactory](xref:Avalonia.Controls.TreeDataGrid.CreateDefaultElementFactory).
+
+Changing the element factory while the [TreeDataGrid](xref:Avalonia.Controls.TreeDataGrid) is displayed discards all of its
+rows, cells and column headers and creates new ones using the new factory. Any cell
+edit in progress is cancelled.
+
+#### Exceptions
+
+- [The value is null.](xref:System.ArgumentNullException)
+- [The value is changed during a layout pass, or from a \[Avalonia.Controls.TreeDataGrid.RowPrepared\](xref:Avalonia.Controls.TreeDataGrid.RowPrepared),
+\[Avalonia.Controls.TreeDataGrid.RowClearing\](xref:Avalonia.Controls.TreeDataGrid.RowClearing), \[Avalonia.Controls.TreeDataGrid.CellPrepared\](xref:Avalonia.Controls.TreeDataGrid.CellPrepared) or \[Avalonia.Controls.TreeDataGrid.CellClearing\](xref:Avalonia.Controls.TreeDataGrid.CellClearing)
+handler.](xref:System.InvalidOperationException)
 
 </section>
 

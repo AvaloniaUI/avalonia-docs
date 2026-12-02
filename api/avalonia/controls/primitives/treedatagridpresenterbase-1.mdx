@@ -280,7 +280,9 @@ The element factory used by this presenter.
 #### Remarks
 
 The element factory is responsible for creating visual elements to represent data items,
-and for recycling those elements when they are no longer needed.
+and for recycling those elements when they are no longer needed. When the factory is
+changed, all elements created by the previous factory are discarded and new elements
+are created by the new factory on the next layout pass.
 
 </section>
 

@@ -88,6 +88,7 @@ public WaylandPlatformOptions()
 | [GlProfiles](#uid-dde6b949af) | The OpenGL/OpenGL ES versions to try, in priority order, when creating the GL context. The first profile the driver supports is used. |
 | [UseDmabufSwapchain](#uid-c70e8ca05e) | Whether to use a dmabuf-based swapchain for GPU rendering. When `null`, the backend decides based on compositor and driver capabilities. |
 | [UseGLibMainLoop](#uid-447ba32923) | If this option is set to true, a GMainLoop and GSource based dispatcher implementation will be used for the UI thread instead of the default managed one. Use this if you need to use GLib-based libraries on the main thread. |
+| [UsePartialPresentation](#uid-6a77f3415b) | Enables partial presentation when supported by the rendering backend. Currently supported with the EGL window surface backend. When `null`, uses the platform default, which is currently disabled. |
 | [WlDisplayName](#uid-cb99a773b5) | The name of the Wayland display to connect to (e.g. `wayland-0`). When `null`, the `WAYLAND_DISPLAY` environment variable is used. Ignored when [Avalonia.WaylandPlatformOptions.DisplayFd](xref:Avalonia.WaylandPlatformOptions.DisplayFd) is set. |
 
 <section className="apiref-page__member-entry">
@@ -219,6 +220,22 @@ Use this if you need to use GLib-based libraries on the main thread.
 
 ```csharp
 public bool UseGLibMainLoop { get; set; }
+```
+
+</section>
+
+<section className="apiref-page__member-entry">
+
+<span id="uid-6a77f3415b"></span>
+
+### UsePartialPresentation Property
+
+Enables partial presentation when supported by the rendering backend.
+Currently supported with the EGL window surface backend.
+When `null`, uses the platform default, which is currently disabled.
+
+```csharp
+public Nullable<bool> UsePartialPresentation { get; set; }
 ```
 
 </section>
