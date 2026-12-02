@@ -2,7 +2,7 @@
 id: defining-properties
 title: Defining properties for custom controls
 sidebar_label: Defining properties
-description: Define styled, direct or attached properties on custom Avalonia controls, using the property source generator or manual registration.
+description: Define styled, direct or attached properties on custom Avalonia controls.
 doc-type: how-to
 ---
 
