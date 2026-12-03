@@ -17,10 +17,8 @@ When creating a custom control, you can give it the following types of propertie
 
 You can define each type in one of two ways:
 
-- With the Avalonia property source generator, available since Avalonia 12.2. You declare a `partial` property or method and mark it with an attribute, and the generator writes the registration for you.
-- By registering the property manually, which works in every Avalonia version.
-
-The examples on this page show both. To choose between them, see [Generated or manual registration](#generated-or-manual-registration).
+- With the [Avalonia property source generator](/docs/properties/source-generated-properties), available since Avalonia 12.2.0. You declare a `partial` member and mark it with an attribute. The generator writes the registration for you.
+- Manual registration, which works in every Avalonia version.
 
 ## Generated or manual registration
 
