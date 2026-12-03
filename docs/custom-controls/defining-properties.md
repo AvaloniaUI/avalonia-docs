@@ -22,36 +22,27 @@ You can define each type in one of two ways:
 
 ## Generated or manual registration
 
-_Available since Avalonia 12.2_
+Avalonia includes a property source generator since version 12.2.0. With the source generator, you only need to define a `partial` member with a `[Generated]` attribute (e.g., `[GeneratedStyledProperty]`). The generator automatically writes and registers the property at runtime.
 
-A manually registered property needs two members: a static field that registers the property with the Avalonia property system, and a CLR property whose accessors read and write the value through that field. With the source generator, you write only the CLR property, as a `partial` property marked with an attribute. The generator writes the static field and the accessor bodies when you build the project.
+To register a property manually, you need to define two members: (1) a static field that registers the property, and (2) a CLR property whose accessors utilize that static field.
+
+Here is an example of how you declare a source-generated property. For more information, see [Source-generated properties](/docs/properties/source-generated-properties).
 
 ```csharp
-public partial class MyControl : Control
+public partial class MyControl : AvaloniaObject
 {
     [GeneratedStyledProperty]
     public partial double CornerRadius { get; set; }
 }
 ```
 
-There is one attribute for each type of property:
-
-| Attribute | Apply it to | The generator adds |
-|---|---|---|
-| [`GeneratedStyledProperty`](/api/avalonia/generatedstyledpropertyattribute) | A `partial` instance property | A `StyledProperty<T>` field, and accessors that call `GetValue` and `SetValue` |
-| [`GeneratedDirectProperty`](/api/avalonia/generateddirectpropertyattribute) | A `partial` instance property | A `DirectProperty<TOwner, T>` field, a backing field, and accessors that call `SetAndRaise` |
-| [`GeneratedAttachedProperty`](/api/avalonia/generatedattachedpropertyattribute) | A `static partial` method named `Get[PropertyName]` | An `AttachedProperty<T>` field, the body of the `Get` method, and a matching `Set` method |
-
-The generator is included in the `Avalonia` package and is turned on by default. It needs Avalonia 12.2 or later and C# 13 or later, and the `partial` modifier on the class as well as on the property or method. Projects that target .NET 8 use C# 12 by default, so set `LangVersion` in the project file. For the full requirements, every attribute option, the generated code, the build diagnostics, and how to turn the generator off, see [Source-generated properties](/docs/properties/source-generated-properties).
-
 ### When to register manually
 
 Manual registration is still fully supported, and you can use both approaches in the same class. Register a property manually when:
 
-- Your code must also build against Avalonia versions earlier than 12.2.
-- The default value is not a compile-time constant, such as a brush or a `Thickness`. Attribute arguments must be constants.
-- A direct property's setter needs extra logic, such as checking the value before storing it. The generator writes the accessors, so you can't add code to them.
-- The validation or coercion logic is a lambda, or is defined in a class that your control doesn't derive from. The generator only accepts the name of a static method on your class or one of its base classes.
+- Your code needs to build against Avalonia versions earlier than 12.2.0.
+- The property's default value is not a compile-time constant, such as a brush or a `Thickness`.
+- A direct property's setter needs extra logic, such as checking the value before storing it. You cannot add code to source-generated accessors.
 
 ## Styled properties
 
@@ -61,33 +52,18 @@ A styled property stores its value inside the Avalonia property system, not a ba
 For more information on using styles in Avalonia, see the [Styles](/docs/styling/styles) guide.
 :::
 
-### Naming conventions
-
-The static field must follow the pattern `[PropertyName]Property`, e.g., `BackgroundProperty`, `FontWeightProperty`. Avalonia uses this convention to map XAML attributes to properties automatically.
-
-Failure to follow this naming convention may result in "Unable to find suitable setter or adder for property" errors during compilation.
-
-```csharp title="C#"
-public static readonly StyledProperty<double> CornerRadiusProperty = ...
-```
-
-```xml title="XAML"
-<local:MyControl CornerRadius="8" />
-```
-
-With the source generator, you don't write the field. The generator names it after the property, so don't end the property name with `Property`. For example, a property named `CountProperty` produces a field named `CountPropertyProperty`, and the build reports warning AVP2100.
-
 ### Registering a styled property
 
 <Tabs groupId="property-registration">
 
-<TabItem value="generated" label="Source generator (12.2+)">
+<TabItem value="generated" label="Source generator">
 
 To declare a styled property with the source generator:
 
 1. Add the `partial` modifier to your control class.
 2. Add a `partial` property with `get` and `set` accessors.
-3. Mark the property with `[GeneratedStyledProperty]`, and set any of the options listed after this example.
+3. Mark the property with `[GeneratedStyledProperty]`.
+4. Optionally, set any of the options listed after this example.
 
 The following example declares a `CornerRadius` styled property with a default value of `0.0`:
 
@@ -102,17 +78,21 @@ public partial class MyControl : Control
 }
 ```
 
-The generator adds a `CornerRadiusProperty` field with the same accessibility as the property, so you can refer to `CornerRadiusProperty` in your own code. Write XML documentation comments on the partial property, as in the example.
+The generator adds a `CornerRadiusProperty` field, so you can refer to `CornerRadiusProperty` in your own code.
 
 </TabItem>
 
 <TabItem value="manual" label="Manual registration">
 
-To register a styled property:
+To register a styled property manually:
 
 1. Add a `static readonly` field of type `StyledProperty<T>`.
 2. Use the method `AvaloniaProperty.Register` to register.
 3. Provide a CLR getter and setter that call `GetValue` and `SetValue` respectively.
+
+:::caution
+The static field must follow the naming convention `[PropertyName]Property`, e.g., `BackgroundProperty`, `FontWeightProperty`. Avalonia uses this convention to map XAML attributes to properties.
+:::
 
 The following example registers a `CornerRadius` styled property with a default value of `0.0`:
 
@@ -130,7 +110,7 @@ public class MyControl : Control
 }
 ```
 
-:::warning
+:::danger
 The CLR property getter/setter must **only** call `GetValue` and `SetValue`. Avoid adding other methods, because some property changes do not use the CLR property.
 :::
 
@@ -138,9 +118,11 @@ The CLR property getter/setter must **only** call `GetValue` and `SetValue`. Avo
 
 </Tabs>
 
-The following options configure a styled property. `Register` accepts them as optional parameters, and `GeneratedStyledProperty` accepts them as attribute properties:
+### Options
 
-| `Register` parameter | Attribute property | Description |
+The following options configure a styled property. If using the source generator, `GeneratedStyledProperty` accepts them as attribute properties. If using manual registration, the `Register` method accepts them as optional parameters.
+
+| Parameter | Attribute property | Description |
 |---|---|---|
 | `name` | None | The property name. Must match the CLR property name. The generator uses the property name automatically. |
 | `defaultValue` | `DefaultValue` | The default value of the property. The attribute property only accepts constants. |
