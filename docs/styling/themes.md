@@ -37,6 +37,10 @@ Community-developed themes in varying stages of development are also available.
 
 - [Classic.Avalonia](https://github.com/BAndysc/Classic.Avalonia) is a classic theme inspired by the design of Windows 9x family.
 
+### Xcalibur.Avalonia.ModernUI
+
+- [Xcalibur.Avalonia.ModernUI](https://www.nuget.org/packages/Xcalibur.Avalonia.ModernUI/) brings the classic Modern UI (Metro) design language to Avalonia, providing a consistent, flat visual style for standard Avalonia controls with Light and Dark theme support.
+
 ## Fluent
 
 The Avalonia Fluent theme is inspired by Microsoft's Fluent Design System, a set of design guidelines and components for creating visually appealing and interactive user interfaces. The Fluent Design System emphasizes modern, clean aesthetics, smooth animations, and intuitive interactions. It provides a consistent and polished look-and-feel across different platforms, while giving developers flexibility with the Avalonia styling system.
