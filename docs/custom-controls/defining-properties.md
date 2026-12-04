@@ -631,13 +631,9 @@ public partial class MainWindowViewModel : ViewModelBase, INotifyPropertyChanged
 
 ## Attached properties
 
-An attached property lives in its own container class and is configured on compatible controls in XAML. This allows you to have additional properties that are not part of your custom control's own control class. For example, you may wish to use an attached property to allow child elements to specify their own layout positions within the parent custom control. (See [Custom Panel](/docs/custom-controls/custom-panel#adding-an-attached-property) for a practical example.)
+An attached property lives in its own container class and is configured on compatible controls in XAML. This allows you to have additional properties that are not part of your custom control's own control class.
 
-### Naming conventions
-
-- Like styled properties, the static field for the attached property follows the pattern `[PropertyName]Property`.
-- The name parameter is `[PropertyName]` alone (without the `Property` suffix).
-- With the source generator, you declare a `Get[PropertyName]` method, and the generator takes the property name from it. For example, `GetIsDimmed` declares a property named `IsDimmed`, with an `IsDimmedProperty` field and a `SetIsDimmed` method.
+For example, you may wish to use an attached property to allow child elements to specify their own layout positions within the parent custom control. (See [Custom Panel](/docs/custom-controls/custom-panel#adding-an-attached-property) for a practical example.)
 
 ### Registering an attached property
 
@@ -645,14 +641,14 @@ The following examples create an attached property called `IsDimmed` in a standa
 
 <Tabs groupId="property-registration">
 
-<TabItem value="generated" label="Source generator (12.2+)">
+<TabItem value="generated" label="Source generator">
 
 To declare an attached property with the source generator:
 
-1. Add a `partial` container class. The class doesn't need to inherit from `AvaloniaObject`, and it can be `static`.
-2. Declare a `public static partial` method named `Get[PropertyName]`. Its parameter is the object that the property is set on, and its return type is the value type of the property.
+1. Add a `partial` container class. The class does not need to inherit from `AvaloniaObject`, and can be `static`.
+2. Declare a `public static partial` method named `Get[PropertyName]`.
 3. Mark the method with `[GeneratedAttachedProperty]`.
-4. Further define the behavior of the property, as necessary.
+4. Optionally, specify additional configuration parameters.
 
 ```csharp title="DimExtensions.cs"
 using Avalonia;
@@ -662,8 +658,7 @@ namespace MyApp;
 
 public static partial class DimExtensions
 {
-    // The parameter type sets which objects the property can be set on.
-    // The generator adds IsDimmedProperty, the method body and SetIsDimmed.
+    // The parameter type specifies which objects the property can be set on.
     [GeneratedAttachedProperty]
     public static partial bool GetIsDimmed(Control element);
 
@@ -680,10 +675,12 @@ public static partial class DimExtensions
 
 <TabItem value="manual" label="Manual registration">
 
+To register an attached property manually:
+
 1. Add a new container class inheriting from `AvaloniaObject`.
 2. Use the `AvaloniaProperty.RegisterAttached` method to register the attached property.
 3. Provide a CLR getter and setter that call `GetValue` and `SetValue` respectively.
-4. Further define the behavior of the property, as necessary.
+4. Optionally, specify additional configuration parameters.
 
 ```csharp title="DimExtensions.cs"
 using Avalonia;
@@ -695,11 +692,11 @@ namespace MyApp;
 public class DimExtensions : AvaloniaObject
 {
     // Register the attached property. The type arguments are:
-    //    <owner class, type it can be set on, value type>.
+    // <owner class, type it can be set on, value type>.
     public static readonly AttachedProperty<bool> IsDimmedProperty =
         AvaloniaProperty.RegisterAttached<DimExtensions, Control, bool>("IsDimmed");
 
-    // Provide static getter and setter. The XAML system finds these by name.
+    // Provide static getter and setter.
     public static void SetIsDimmed(Control element, bool value) =>
         element.SetValue(IsDimmedProperty, value);
 
@@ -719,6 +716,13 @@ public class DimExtensions : AvaloniaObject
 
 </Tabs>
 
+### Naming conventions
+
+- Like [styled properties](#styled-properties), the static field for the attached property follows the pattern `[PropertyName]Property`.
+- The name parameter is `[PropertyName]` alone (no `Property` suffix).
+
+The [property source generator](/docs/properties/source-generated-properties) follows the same conventions to derive names from your `Get[PropertyName]` declaration. For example, if you declare `GetIsDimmed`, the generator creates the `IsDimmed` property, the `IsDimmedProperty` field and the `SetIsDimmed` method.
+
 ### Using the attached property in XAML
 
 Declare the namespace in XAML. Then, set the attached property using dot notation.
@@ -734,13 +738,12 @@ The following example shows the `IsDimmed` attached property from the previous s
 
 ## Common pitfalls
 
-- **Mismatched names.** The `name` argument you pass to `Register` must match the CLR property name exactly. A mismatch causes errors at run-time. Generated properties take the name from the property, so they avoid this problem.
-- **Leaving out `partial`.** Generated properties need the `partial` modifier on the class and on the property or method. Without it on the class, the build fails with error CS0751.
-- **Adding code to the accessors of a generated property.** The generator writes the accessors, so a generated property can't have accessor bodies. If you add them, the build fails with error CS9249. Register the property manually instead.
-- **Error CS9248 on a generated property.** The error "Partial property must have an implementation part" means the generator didn't generate that property. For an attached property, the equivalent error is CS8795. Check that the declaration meets the [requirements](/docs/properties/source-generated-properties#requirements), and that the attribute arguments are valid. For example, `AddOwnerFrom` can't be combined with `Inherits`. For the diagnostic that explains each cause, see [Diagnostics](/docs/properties/source-generated-properties#diagnostics).
+- **Mismatched names.** If registering manually, the `name` argument you pass to `Register` must match the CLR property name exactly. A mismatch causes errors at run-time. Generated properties do not have this problem, as they automatically take the name from the property.
+- **Leaving out `partial`.** Generated properties need the `partial` modifier on the class and on the property or method. Without it on the class, the build fails.
+- **Adding code to the accessors of a generated property.** Generated properties cannot have accessor bodies. If your property needs additional code in the accessor, register it manually.
 - **Using `SetValue` with a direct property.** Direct properties require `SetAndRaise`. Calling `SetValue` throws an `InvalidOperationException`.
-- **Adding a backing field for a styled property.** Styled properties store values inside the Avalonia property system. If you read from a local field, you will get stale data. Always use `GetValue` and `SetValue`.
-- **Forgetting to call `base.OnPropertyChanged`.** If you override `OnPropertyChanged`, always call the base implementation first so the framework can process the change.
+- **Adding a backing field for a styled property.** Styled properties store values inside the Avalonia property system. If you read from a local field, you get stale data. Always use `GetValue` and `SetValue`.
+- **Not calling `base.OnPropertyChanged`.** If you override `OnPropertyChanged`, always call the base implementation first so the changed can be processed.
 
 ## See also
 
@@ -748,7 +751,9 @@ The following example shows the `IsDimmed` attached property from the previous s
 - [Property value precedence](/docs/properties/value-precedence): How Avalonia resolves competing property values.
 - [Metadata and callbacks](/docs/properties/metadata-and-callbacks): Default values, coercion, and validation.
 - [Source-generated properties](/docs/properties/source-generated-properties): Reference for the source generator attributes, generated code and diagnostics.
-- [`GeneratedStyledPropertyAttribute`](/api/avalonia/generatedstyledpropertyattribute), [`GeneratedDirectPropertyAttribute`](/api/avalonia/generateddirectpropertyattribute) and [`GeneratedAttachedPropertyAttribute`](/api/avalonia/generatedattachedpropertyattribute): API reference for the source generator attributes.
 - [Validation in data binding](/docs/data-binding/binding-validation): Validation approaches available to a view model, and customizing how errors are displayed.
 - [Defining events](/docs/custom-controls/defining-events): Add routed events to your custom controls.
 - [Creating custom controls](/docs/custom-controls): Overview of the custom control types you can add properties to.
+- [`GeneratedStyledPropertyAttribute` API reference](/api/avalonia/generatedstyledpropertyattribute)
+- [`GeneratedDirectPropertyAttribute` API reference](/api/avalonia/generateddirectpropertyattribute)
+- [`GeneratedAttachedPropertyAttribute` API reference](/api/avalonia/generatedattachedpropertyattribute)
