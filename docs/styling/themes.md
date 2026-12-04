@@ -9,33 +9,10 @@ import SimpleThemeScreenshot from '/img/concepts/ui-concepts/styling/simple-them
 
 In Avalonia, themes are complete sets of [control themes](/docs/styling/control-themes) and [theme resources](/docs/styling/theme-variants) for built-in controls.
 
-## Official themes
-
 Avalonia provides two built-in themes:
 
-### Fluent theme
-
-- [Fluent Theme](#fluent) is a modern theme inspired by [Microsoft's Fluent Design System](https://en.wikipedia.org/wiki/Fluent_Design_System).
-
-### Simple theme
-
-- [Simple Theme](#simple) is a minimal and lightweight theme with limited built-in styling.
-
-## Community themes
-
-Community-developed themes in varying stages of development are also available.
-
-### Material.Avalonia 
-
-- [Material.Avalonia](https://github.com/AvaloniaCommunity/Material.Avalonia) is a modern theme inspired by [Google's Material Design System](https://m3.material.io/).
-
-### Semi.Avalonia
-
-- [Semi.Avalonia](https://github.com/irihitech/Semi.Avalonia) is inspired by [Semi Design](https://semi.design/en-US)
-  
-### Classic.Avalonia
-
-- [Classic.Avalonia](https://github.com/BAndysc/Classic.Avalonia) is a classic theme inspired by the design of Windows 9x family.
+- [Fluent Theme](#fluent), a modern theme inspired by [Microsoft's Fluent Design System](https://en.wikipedia.org/wiki/Fluent_Design_System).
+- [Simple Theme](#simple), a minimal and lightweight theme with limited built-in styling.
 
 ## Fluent
 
@@ -177,3 +154,4 @@ If you need to specify a dark or light theme variant, see [Theme variants](/docs
 - [Control themes](/docs/styling/control-themes)
 - [Theme variants](/docs/styling/theme-variants)
 - [Styles](/docs/styling/styles)
+- [Awesome Avalonia](https://github.com/AvaloniaCommunity/awesome-avalonia): Includes various community-developed themes.
