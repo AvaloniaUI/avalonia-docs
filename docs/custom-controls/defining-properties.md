@@ -124,31 +124,15 @@ The following options configure a styled property. If using the source generator
 
 | Parameter | Attribute property | Description |
 |---|---|---|
-| `name` | None | The property name. Must match the CLR property name. The generator uses the property name automatically. |
-| `defaultValue` | `DefaultValue` | The default value of the property. The attribute property only accepts constants. |
+| `name` | None | Property name. If registering manually, the static field and the CLR property must follow the [naming convention described above](#registering-a-styled-property). |
+| `defaultValue` | `DefaultValue` | Default value of the property. |
 | `inherits` | `Inherits` | Whether the value inherits down the visual tree. |
-| `defaultBindingMode` | `DefaultBindingMode` | The default binding mode (`OneWay`, `TwoWay`, `OneTime`, or `OneWayToSource`). |
-| `validate` | `ValidateMethodName` | A function that returns `false` for values that should be rejected. The attribute property takes the name of a method with the signature `static bool Method(T value)`. |
-| `coerce` | `CoerceMethodName` | A function that adjusts the value before it is applied. The attribute property takes the name of a method with the signature `static T Method(AvaloniaObject sender, T value)`. |
+| `defaultBindingMode` | `DefaultBindingMode` | Default binding mode. `OneWay`, `TwoWay`, `OneTime`, or `OneWayToSource`. |
+| `validate` | `ValidateMethodName` | A function that returns `false` for values that should be rejected.* |
+| `coerce` | `CoerceMethodName` | A function that adjusts the value before it is applied.* |
 | `enableDataValidation` | `EnableDataValidation` | Whether the property reports data validation errors. See [Data validation support](#data-validation-support). |
 
-With the source generator, pass method names with `nameof`, so that renaming a method also updates the attribute. The method can be on your class or one of its base classes. If the name doesn't match a static method with the expected signature, the build reports error AVP2006.
-
-The following example declares a `Rating` property that rejects negative values and limits values to a maximum of 5:
-
-```csharp
-public partial class RatingControl : Control
-{
-    [GeneratedStyledProperty(
-        ValidateMethodName = nameof(ValidateRating),
-        CoerceMethodName = nameof(CoerceRating))]
-    public partial int Rating { get; set; }
-
-    private static bool ValidateRating(int value) => value >= 0;
-
-    private static int CoerceRating(AvaloniaObject sender, int value) => Math.Min(value, 5);
-}
-```
+\* With the source generator, `validate` and `coerce` method names are passed with `nameof`. See [Source-generated properties](/docs/properties/source-generated-properties).
 
 ### Reusing an existing styled property
 
@@ -156,9 +140,9 @@ If another control already defines a property you wish to use (e.g., `Background
 
 <Tabs groupId="property-registration">
 
-<TabItem value="generated" label="Source generator (12.2+)">
+<TabItem value="generated" label="Source generator">
 
-Set `AddOwnerFrom` to the type that defines the property. The generator calls `AddOwner` on that type's `[PropertyName]Property` field instead of registering a new property.
+Set `AddOwnerFrom` to the type that defines the property. The source generator calls `AddOwner` on that type's `[PropertyName]Property` field instead of registering a new property.
 
 ```csharp
 public partial class MyCustomControl : Control
@@ -168,11 +152,11 @@ public partial class MyCustomControl : Control
 }
 ```
 
-You can combine `AddOwnerFrom` with `DefaultValue`, `DefaultBindingMode`, `CoerceMethodName` and `EnableDataValidation` to change the property's metadata for your control. You can't combine it with `Inherits` or `ValidateMethodName`, because those settings belong to the original registration.
-
 </TabItem>
 
 <TabItem value="manual" label="Manual registration">
+
+Call `AddOwner` on the `[PropertyName]Property` static field.
 
 ```csharp
 public class MyCustomControl : Control

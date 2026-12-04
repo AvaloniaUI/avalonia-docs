@@ -258,16 +258,9 @@ public static partial int GetOrder(Visual element);
     ValidateMethodName = nameof(ValidateCornerRadius),
     CoerceMethodName = nameof(CoerceCornerRadius))]
 
-private static bool ValidateCornerRadius(int value)
-    {
-        // Validation logic
-    }
+private static bool ValidateCornerRadius(int value) => // Validation logic
 
-private static int CoerceCornerRadius(AvaloniaObject sender, int value)
-    {
-        // Coercion logic
-    }
-
+private static int CoerceCornerRadius(AvaloniaObject sender, int value) => // Coercion logic
 ```
 
 ## Turning off the source generator
