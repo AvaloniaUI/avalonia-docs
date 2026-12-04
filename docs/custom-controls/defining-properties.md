@@ -362,6 +362,113 @@ protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs chang
 }
 ```
 
+## Attached properties
+
+An attached property lives in its own container class and is configured on compatible controls in XAML. This allows you to have additional properties that are not part of your custom control's own control class.
+
+For example, you may wish to use an attached property to allow child elements to specify their own layout positions within the parent custom control. (See [Custom Panel](/docs/custom-controls/custom-panel#adding-an-attached-property) for a practical example.)
+
+### Registering an attached property
+
+The following examples create an attached property called `IsDimmed` in a standalone file `DimExtensions.cs`. It is a Boolean property that renders a control at 50% opacity when `True`.
+
+<Tabs groupId="property-registration">
+
+<TabItem value="generated" label="Source generator">
+
+To declare an attached property with the source generator:
+
+1. Add a `partial` container class. The class does not need to inherit from `AvaloniaObject`, and can be `static`.
+2. Declare a `public static partial` method named `Get[PropertyName]`.
+3. Mark the method with `[GeneratedAttachedProperty]`.
+4. Optionally, specify additional configuration parameters.
+
+```csharp title="DimExtensions.cs"
+using Avalonia;
+using Avalonia.Controls;
+
+namespace MyApp;
+
+public static partial class DimExtensions
+{
+    // The parameter type specifies which objects the property can be set on.
+    [GeneratedAttachedProperty]
+    public static partial bool GetIsDimmed(Control element);
+
+    // React when the value changes.
+    static DimExtensions()
+    {
+        IsDimmedProperty.Changed.AddClassHandler<Control>((control, _) =>
+            control.Opacity = GetIsDimmed(control) ? 0.5 : 1.0);
+    }
+}
+```
+
+</TabItem>
+
+<TabItem value="manual" label="Manual registration">
+
+To register an attached property manually:
+
+1. Add a new container class inheriting from `AvaloniaObject`.
+2. Use the `AvaloniaProperty.RegisterAttached` method to register the attached property.
+3. Provide a CLR getter and setter that call `GetValue` and `SetValue` respectively.
+4. Optionally, specify additional configuration parameters.
+
+```csharp title="DimExtensions.cs"
+using Avalonia;
+using Avalonia.Controls;
+
+namespace MyApp;
+
+// Attached properties live in a container class that inherits from AvaloniaObject.
+public class DimExtensions : AvaloniaObject
+{
+    // Register the attached property. The type arguments are:
+    // <owner class, type it can be set on, value type>.
+    public static readonly AttachedProperty<bool> IsDimmedProperty =
+        AvaloniaProperty.RegisterAttached<DimExtensions, Control, bool>("IsDimmed");
+
+    // Provide static getter and setter.
+    public static void SetIsDimmed(Control element, bool value) =>
+        element.SetValue(IsDimmedProperty, value);
+
+    public static bool GetIsDimmed(Control element) =>
+        element.GetValue(IsDimmedProperty);
+
+    // React when the value changes.
+    static DimExtensions()
+    {
+        IsDimmedProperty.Changed.AddClassHandler<Control>((control, _) =>
+            control.Opacity = GetIsDimmed(control) ? 0.5 : 1.0);
+    }
+}
+```
+
+</TabItem>
+
+</Tabs>
+
+### Naming conventions
+
+- Like [styled properties](#styled-properties), the static field for the attached property follows the pattern `[PropertyName]Property`.
+- The name parameter is `[PropertyName]` alone (no `Property` suffix).
+
+The [property source generator](/docs/properties/source-generated-properties) follows the same conventions to derive names from your `Get[PropertyName]` declaration. For example, if you declare `GetIsDimmed`, the generator creates the `IsDimmed` property, the `IsDimmedProperty` field and the `SetIsDimmed` method.
+
+### Using the attached property in XAML
+
+Declare the namespace in XAML. Then, set the attached property using dot notation.
+
+The following example shows the `IsDimmed` attached property from the previous section applied to two buttons. The second button renders at half opacity because it is given `IsDimmed=True`.
+
+```xml title="MainWindow.axaml"
+<StackPanel>
+    <Button Content="Normal" />
+    <Button Content="Dimmed" local:DimExtensions.IsDimmed="True" />
+</StackPanel>
+```
+
 ## Data validation support
 
 Data validation lets your control display an error when a bound property is detected as invalid.
@@ -370,7 +477,7 @@ Starting from [Avalonia v12](/docs/avalonia12-breaking-changes), properties regi
 
 To add data validation to a custom control:
 
-1. Register the property with `enableDataValidation: true`, or set `EnableDataValidation = true` on the source generator attribute.
+1. Register the property with `enableDataValidation: true`. Or set `EnableDataValidation = true` on the source generator attribute.
 2. Wrap the custom control in a [`DataValidationErrors`](/api/avalonia/controls/datavalidationerrors) control, so that errors can be displayed to users.
 3. Optionally, style the `:error` pseudoclass to change the control's appearance when data is invalid.
 
@@ -378,15 +485,15 @@ For more information on data validation in Avalonia in general, see [Validation 
 
 ### Enabling data validation on a property
 
-`enableDataValidation` works with both [styled properties](#styled-properties) and [direct properties](#direct-properties). It is set the same way whether you are registering a new property with `Register` or reusing an existing property with `AddOwner`. With the source generator, set `EnableDataValidation = true` on `[GeneratedStyledProperty]` or `[GeneratedDirectProperty]`.
+`enableDataValidation` works on [styled properties](#styled-properties) and [direct properties](#direct-properties). It is set the same way whether you are registering a new property with `Register` or reusing an existing property with `AddOwner`.
 
-:::warning
+:::info
 You must set `BindingMode.TwoWay` on the property. Data validation works by returning the value to the binding source.
 :::
 
 <Tabs groupId="property-registration">
 
-<TabItem value="generated" label="Source generator (12.2+)">
+<TabItem value="generated" label="Source generator">
 
 ```csharp
 [GeneratedStyledProperty(
@@ -628,113 +735,6 @@ public partial class MainWindowViewModel : ViewModelBase, INotifyPropertyChanged
 </TabItem>
 
 </Tabs>
-
-## Attached properties
-
-An attached property lives in its own container class and is configured on compatible controls in XAML. This allows you to have additional properties that are not part of your custom control's own control class.
-
-For example, you may wish to use an attached property to allow child elements to specify their own layout positions within the parent custom control. (See [Custom Panel](/docs/custom-controls/custom-panel#adding-an-attached-property) for a practical example.)
-
-### Registering an attached property
-
-The following examples create an attached property called `IsDimmed` in a standalone file `DimExtensions.cs`. It is a Boolean property that renders a control at 50% opacity when `True`.
-
-<Tabs groupId="property-registration">
-
-<TabItem value="generated" label="Source generator">
-
-To declare an attached property with the source generator:
-
-1. Add a `partial` container class. The class does not need to inherit from `AvaloniaObject`, and can be `static`.
-2. Declare a `public static partial` method named `Get[PropertyName]`.
-3. Mark the method with `[GeneratedAttachedProperty]`.
-4. Optionally, specify additional configuration parameters.
-
-```csharp title="DimExtensions.cs"
-using Avalonia;
-using Avalonia.Controls;
-
-namespace MyApp;
-
-public static partial class DimExtensions
-{
-    // The parameter type specifies which objects the property can be set on.
-    [GeneratedAttachedProperty]
-    public static partial bool GetIsDimmed(Control element);
-
-    // React when the value changes.
-    static DimExtensions()
-    {
-        IsDimmedProperty.Changed.AddClassHandler<Control>((control, _) =>
-            control.Opacity = GetIsDimmed(control) ? 0.5 : 1.0);
-    }
-}
-```
-
-</TabItem>
-
-<TabItem value="manual" label="Manual registration">
-
-To register an attached property manually:
-
-1. Add a new container class inheriting from `AvaloniaObject`.
-2. Use the `AvaloniaProperty.RegisterAttached` method to register the attached property.
-3. Provide a CLR getter and setter that call `GetValue` and `SetValue` respectively.
-4. Optionally, specify additional configuration parameters.
-
-```csharp title="DimExtensions.cs"
-using Avalonia;
-using Avalonia.Controls;
-
-namespace MyApp;
-
-// Attached properties live in a container class that inherits from AvaloniaObject.
-public class DimExtensions : AvaloniaObject
-{
-    // Register the attached property. The type arguments are:
-    // <owner class, type it can be set on, value type>.
-    public static readonly AttachedProperty<bool> IsDimmedProperty =
-        AvaloniaProperty.RegisterAttached<DimExtensions, Control, bool>("IsDimmed");
-
-    // Provide static getter and setter.
-    public static void SetIsDimmed(Control element, bool value) =>
-        element.SetValue(IsDimmedProperty, value);
-
-    public static bool GetIsDimmed(Control element) =>
-        element.GetValue(IsDimmedProperty);
-
-    // React when the value changes.
-    static DimExtensions()
-    {
-        IsDimmedProperty.Changed.AddClassHandler<Control>((control, _) =>
-            control.Opacity = GetIsDimmed(control) ? 0.5 : 1.0);
-    }
-}
-```
-
-</TabItem>
-
-</Tabs>
-
-### Naming conventions
-
-- Like [styled properties](#styled-properties), the static field for the attached property follows the pattern `[PropertyName]Property`.
-- The name parameter is `[PropertyName]` alone (no `Property` suffix).
-
-The [property source generator](/docs/properties/source-generated-properties) follows the same conventions to derive names from your `Get[PropertyName]` declaration. For example, if you declare `GetIsDimmed`, the generator creates the `IsDimmed` property, the `IsDimmedProperty` field and the `SetIsDimmed` method.
-
-### Using the attached property in XAML
-
-Declare the namespace in XAML. Then, set the attached property using dot notation.
-
-The following example shows the `IsDimmed` attached property from the previous section applied to two buttons. The second button renders at half opacity because it is given `IsDimmed=True`.
-
-```xml title="MainWindow.axaml"
-<StackPanel>
-    <Button Content="Normal" />
-    <Button Content="Dimmed" local:DimExtensions.IsDimmed="True" />
-</StackPanel>
-```
 
 ## Common pitfalls
 
