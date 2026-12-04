@@ -20,21 +20,17 @@ You can define each type in one of two ways:
 - With the [Avalonia property source generator](/docs/properties/source-generated-properties), available since Avalonia 12.2.0. You declare a `partial` member and mark it with an attribute. The generator writes the registration for you.
 - Manual registration, which works in every Avalonia version.
 
+For more information on properties in Avalonia, see [Avalonia property system](/docs/properties/).
+
 ## Generated or manual registration
 
-Avalonia includes a property source generator since version 12.2.0. With the source generator, you only need to define a `partial` member with a `[Generated]` attribute (e.g., `[GeneratedStyledProperty]`). The generator automatically writes and registers the property at runtime.
+Since version 12.2.0, Avalonia includes a property source generator.
 
-To register a property manually, you need to define two members: (1) a static field that registers the property, and (2) a CLR property whose accessors utilize that static field.
+With the **source generator**, you define a `partial` member with a `[Generated]` attribute (e.g., `[GeneratedStyledProperty]`). The generator automatically writes and registers the property at runtime. See [Source-generated properties](/docs/properties/source-generated-properties) for details.
 
-Here is an example of how you declare a source-generated property. For more information, see [Source-generated properties](/docs/properties/source-generated-properties).
+To register a property **manually**, you need to define two members: (1) a static field that registers the property, and (2) a CLR property whose accessors utilize that static field.
 
-```csharp
-public partial class MyControl : AvaloniaObject
-{
-    [GeneratedStyledProperty]
-    public partial double CornerRadius { get; set; }
-}
-```
+This page demonstrates both approaches. Select the tabs to choose between them.
 
 ### When to register manually
 
@@ -63,7 +59,7 @@ To declare a styled property with the source generator:
 1. Add the `partial` modifier to your control class.
 2. Add a `partial` property with `get` and `set` accessors.
 3. Mark the property with `[GeneratedStyledProperty]`.
-4. Optionally, set any of the options listed after this example.
+4. Optionally, specify [additional configuration parameters](/docs/properties/#registering-a-styled-property).
 
 The following example declares a `CornerRadius` styled property with a default value of `0.0`:
 
@@ -89,6 +85,7 @@ To register a styled property manually:
 1. Add a `static readonly` field of type `StyledProperty<T>`.
 2. Use the method `AvaloniaProperty.Register` to register.
 3. Provide a CLR getter and setter that call `GetValue` and `SetValue` respectively.
+4. Optionally, specify [additional configuration parameters](/docs/properties/#registering-a-styled-property).
 
 :::caution
 The static field must follow the naming convention `[PropertyName]Property`, e.g., `BackgroundProperty`, `FontWeightProperty`. Avalonia uses this convention to map XAML attributes to properties.
@@ -117,22 +114,6 @@ The CLR property getter/setter must **only** call `GetValue` and `SetValue`. Avo
 </TabItem>
 
 </Tabs>
-
-### Options
-
-The following options configure a styled property. If using the source generator, `GeneratedStyledProperty` accepts them as attribute properties. If using manual registration, the `Register` method accepts them as optional parameters.
-
-| Parameter | Attribute property | Description |
-|---|---|---|
-| `name` | None | Property name. If registering manually, the static field and the CLR property must follow the [naming convention described above](#registering-a-styled-property). |
-| `defaultValue` | `DefaultValue` | Default value of the property. |
-| `inherits` | `Inherits` | Whether the value inherits down the visual tree. |
-| `defaultBindingMode` | `DefaultBindingMode` | Default binding mode. `OneWay`, `TwoWay`, `OneTime`, or `OneWayToSource`. |
-| `validate` | `ValidateMethodName` | A function that returns `false` for values that should be rejected.* |
-| `coerce` | `CoerceMethodName` | A function that adjusts the value before it is applied.* |
-| `enableDataValidation` | `EnableDataValidation` | Whether the property reports data validation errors. See [Data validation support](#data-validation-support). |
-
-\* With the source generator, `validate` and `coerce` method names are passed with `nameof`. See [Source-generated properties](/docs/properties/source-generated-properties).
 
 ### Reusing an existing styled property
 
@@ -242,9 +223,13 @@ namespace AvaloniaCCExample.CustomControls
 
 </TabItem>
 
-</Tabs>
+<TabItem value="result" label="Result">
 
 <Image light={DefiningPropertyPreviewScreenshot} alt="Preview of a custom control with a defined property" position="center" maxWidth={400} cornerRadius="true"/>
+
+</TabItem>
+
+</Tabs>
 
 ## Direct properties
 
@@ -258,9 +243,15 @@ A direct property is backed by a conventional C# field. It does not participate 
 
 <Tabs groupId="property-registration">
 
-<TabItem value="generated" label="Source generator (12.2+)">
+<TabItem value="generated" label="Source generator">
 
-Mark a `partial` property with `[GeneratedDirectProperty]`. The generator adds the `StatusProperty` registration, a backing field, and a setter that calls `SetAndRaise`:
+To declare a direct property with the source generator:
+
+1. Add the `partial` modifier to your control class.
+2. Add a `partial` property with `get` and `set` accessors.
+3. Mark the property with `[GeneratedDirectProperty]`.
+4. Optionally, specify additional configuration parameters.
+5. Optionally, add a property initializer to set the [initial value](/docs/properties/source-generated-properties#initial-value).
 
 ```csharp
 public partial class MyControl : Control
@@ -270,15 +261,16 @@ public partial class MyControl : Control
 }
 ```
 
-To give the property an initial value, add a property initializer, for example `public partial string? Status { get; set; } = "Ready";`. Property initializers on generated direct properties require C# 14.
-
-For the other options, such as `UnsetValue` and `EnableDataValidation`, see [`GeneratedDirectPropertyAttribute`](/api/avalonia/generateddirectpropertyattribute).
-
 </TabItem>
 
 <TabItem value="manual" label="Manual registration">
 
-Use `AvaloniaProperty.RegisterDirect`. Provide getter and setter delegates that point to your backing field:
+To register a direct property manually:
+
+1. Add a `static readonly` field of type `DirectProperty<TOwner, TValue>`.
+2. Use the method `AvaloniaProperty.RegisterDirect` to register.
+3. Provide getter and setter delegates that point to the backing field.
+4. Optionally, specify additional configuration parameters.
 
 ```csharp
 public class MyControl : Control
@@ -299,8 +291,8 @@ public class MyControl : Control
 }
 ```
 
-:::warning
-Always use `SetAndRaise` in the CLR setter instead of assigning the backing field directly. `SetAndRaise` updates the field and raises the property-changed notification in a single call. Calling `SetValue` on a direct property will throw an exception.
+:::danger
+Always use `SetAndRaise` in the CLR setter instead of assigning the backing field directly. `SetAndRaise` updates the field and raises the property-changed notification in a single call. Calling `SetValue` on a direct property throws an exception.
 :::
 
 </TabItem>
@@ -311,14 +303,14 @@ Always use `SetAndRaise` in the CLR setter instead of assigning the backing fiel
 
 <Tabs groupId="property-registration">
 
-<TabItem value="generated" label="Source generator (12.2+)">
+<TabItem value="generated" label="Source generator">
 
-Make the setter `private`. The generator then registers the property without a setter delegate, so the property system treats it as read-only:
+In the `partial` member declaration, make the setter `private`. The generator registers the property without a setter delegate, so the property system treats it as read-only.
 
 ```csharp
 public partial class MyControl : Control
 {
-    [GeneratedDirectProperty]
+    [GeneratedDirectProperty] // read only
     public partial bool IsActive { get; private set; }
 }
 ```
@@ -327,7 +319,7 @@ public partial class MyControl : Control
 
 <TabItem value="manual" label="Manual registration">
 
-To create a read-only property, omit the setter delegate from the registration call and keep the CLR setter `private`:
+Omit the setter delegate from the registration call and keep the CLR setter `private`.
 
 ```csharp
 public class MyControl : Control
@@ -351,27 +343,11 @@ public class MyControl : Control
 
 </Tabs>
 
-:::caution
-A non-public setter doesn't make a *styled* property read-only. Code, styles and bindings can still set the value through the property system. If you mark a styled property that has a non-public setter with `[GeneratedStyledProperty]`, the build reports warning AVP2101. Use a direct property instead.
-:::
-
-## Styled vs. direct properties
-
-| Behavior | Styled property | Direct property |
-|---|---|---|
-| Participates in styling | Yes | No |
-| Participates in animations | Yes | No |
-| Supports value precedence | Yes | No (single value) |
-| Can inherit values | Yes | No |
-| Supports coercion | Yes | No |
-| Performance | Property store lookup | Direct field access |
-| Can be read-only | No | Yes |
-
 ## Responding to property changes
 
-For styled and direct properties, you can react to property value changes by overriding `OnPropertyChanged` in your control.
+Styled and direct properties can react to property value changes if you override `OnPropertyChanged` in your control.
 
-This example demonstrates reacting to a background change by [invalidating the visual](/docs/custom-controls/custom-drawn-controls#manual-invalidation) and thereby updating to the new background.
+In this example, the control reacts to a background change by [invalidating the visual](/docs/custom-controls/custom-drawn-controls#manual-invalidation), which prompts it to update to the new background.
 
 ```csharp
 protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -385,8 +361,6 @@ protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs chang
     }
 }
 ```
-
-Generated properties work the same way. The source generator attributes don't have a change callback, so use `OnPropertyChanged`, or a class handler as shown in the [attached property example](#registering-an-attached-property).
 
 ## Data validation support
 

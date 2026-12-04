@@ -149,12 +149,12 @@ To implement attribute properties, append them to your source generation declara
 
 ```csharp
 [GeneratedDirectProperty(UnsetValue="Pending")]
-public partial int Index { get; set; }
+public partial int Status { get; set; }
 ```
 
 | Property | Type | Description |
 |---|---|---|
-| `UnsetValue` | `object?` | The property's value after it is cleared, for example with `ClearValue`. Does not set the initial value. |
+| `UnsetValue` | `object?` | The property's value after it is cleared, for example with `ClearValue`. Does not set the initial value, which is determined by the [property initializer](#initial-value). |
 | `DefaultBindingMode` | [`BindingMode`](/api/avalonia/data/bindingmode) | The property's default binding mode. If unset, the property uses `BindingMode.OneWay`. |
 | `EnableDataValidation` | `bool` | Whether the property reports data validation errors. `false` by default. |
 | `AddOwnerFrom` | `Type?` | Reuse an existing property from the specified base type instead of registering a new property. |
@@ -167,7 +167,19 @@ To make a source-generated direct property read-only, use `private set` for the 
 public partial class MyControl : AvaloniaObject
 {
     [GeneratedDirectProperty] // read only
-    public partial string? CurrentStatus { get; private set; }
+    public partial bool IsActive { get; private set; }
+}
+```
+
+### Initial value
+
+Add a property initializer after the `get` and `set` accessors to give the property an initial value.
+
+```csharp
+public partial class MyControl : AvaloniaObject
+{
+    [GeneratedDirectProperty]
+    public partial string? Status { get; set; } = "Ready"; // initial value is "Ready"
 }
 ```
 
