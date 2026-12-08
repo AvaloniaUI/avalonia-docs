@@ -471,10 +471,14 @@ Declare the namespace in XAML. Then, set the attached property using dot notatio
 The following example shows the `IsDimmed` attached property from the previous section applied to two buttons. The second button renders at half opacity because it is given `IsDimmed=True`.
 
 ```xml title="MainWindow.axaml"
-<StackPanel>
+<Window xmlns:local="clr-namespace:MyApp">
+
+  <StackPanel>
     <Button Content="Normal" />
     <Button Content="Dimmed" local:DimExtensions.IsDimmed="True" />
-</StackPanel>
+  </StackPanel>
+
+</Window>
 ```
 
 ## Data validation support
