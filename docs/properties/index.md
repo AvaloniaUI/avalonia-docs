@@ -1,6 +1,8 @@
 ---
 id: index
 title: Avalonia property system
+description: Learn how the Avalonia property system works, including styled, direct and attached properties, getting and setting values, and observing changes.
+doc-type: overview
 ---
 
 Avalonia's property system extends the standard .NET property model to support styling, data binding, animation, property value inheritance and change notification.
