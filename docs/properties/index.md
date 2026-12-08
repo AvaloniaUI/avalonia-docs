@@ -33,46 +33,6 @@ public partial class MyControl : Control
 
 Optional parameters for styled properties are listed on the [Source-generated properties](/docs/properties/source-generated-properties#attribute-properties) page.
 
-### Reusing an existing property
-
-If another control already defines a property you need, use `AddOwner` instead of registering a new one. With the source generator, set `AddOwnerFrom`:
-
-<Tabs groupId="property-registration">
-
-<TabItem value="generated" label="Source generator (12.2+)">
-
-```csharp
-public partial class MyControl : Control
-{
-    [GeneratedStyledProperty(AddOwnerFrom = typeof(Border))]
-    public partial IBrush? Background { get; set; }
-}
-```
-
-</TabItem>
-
-<TabItem value="manual" label="Manual registration">
-
-```csharp
-public class MyControl : Control
-{
-    public static readonly StyledProperty<IBrush?> BackgroundProperty =
-        Border.BackgroundProperty.AddOwner<MyControl>();
-
-    public IBrush? Background
-    {
-        get => GetValue(BackgroundProperty);
-        set => SetValue(BackgroundProperty, value);
-    }
-}
-```
-
-</TabItem>
-
-</Tabs>
-
-This ensures a single property identity, so styles targeting `Background` work across all controls that share the property.
-
 ## Direct properties
 
 A `DirectProperty` is backed by a conventional C# field. The Avalonia property system reads and writes through getter and setter delegates you provide. Direct properties are useful when:
