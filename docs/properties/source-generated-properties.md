@@ -78,22 +78,24 @@ partial class MyControl
 
 ### Attribute properties
 
-To implement attribute properties, append them to your source generation declaration in the format of `[GeneratedStyledProperty(/* attribute properties */)]`, e.g.:
+`GeneratedStyledPropertyAttribute` attribute properties are equivalent to the optional parameters of the [`Register` method](/api/avalonia/avaloniaproperty#register-method), which you use if registering the property manually.
+
+To implement them, append them to your source generation declaration in the format of `[GeneratedStyledProperty(/* attribute properties */)]`, e.g.:
 
 ```csharp
 [GeneratedStyledProperty(DefaultValue = 0.0)]
 public partial double CornerRadius { get; set; }
 ```
 
-| Property | Type | Description |
-|---|---|---|
-| `DefaultValue` | `object?` | The property's default value. If unset, the default is the default value of `T`. |
-| `Inherits` | `bool` | Whether descendant elements [inherit the property value](/docs/properties/property-value-inheritance). `false` by default. |
-| `DefaultBindingMode` | [`BindingMode`](/api/avalonia/data/bindingmode) | The property's default binding mode. If unset, the property uses `BindingMode.OneWay`. |
-| `EnableDataValidation` | `bool` | Whether the property reports data validation errors. `false` by default. |
-| `ValidateMethodName` | `string?` | Name of a validation method. See [Callback methods](#callback-methods). |
-| `CoerceMethodName` | `string?` | Name of a coercion method. See [Callback methods](#callback-methods). |
-| `AddOwnerFrom` | `Type?` | Reuse an existing property from the specified base type instead of registering a new property. |
+| Property | Type | Description | Equivalent parameter |
+|---|---|---|---|
+| `DefaultValue` | `object?` | The property's default value. If unset, the default is the default value of `T`. | `defaultValue` |
+| `Inherits` | `bool` | Whether descendant elements [inherit the property value](/docs/properties/property-value-inheritance). `false` by default. | `inherits` |
+| `DefaultBindingMode` | [`BindingMode`](/api/avalonia/data/bindingmode) | The property's default binding mode. If unset, the property uses `BindingMode.OneWay`. | `defaultBindingMode` |
+| `EnableDataValidation` | `bool` | Whether the property reports data validation errors. `false` by default. | `enableDataValidation` |
+| `ValidateMethodName` | `string?` | Name of a validation method. See [Callback methods](#callback-methods). | `validate` |
+| `CoerceMethodName` | `string?` | Name of a coercion method. See [Callback methods](#callback-methods). | `coerce` |
+| `AddOwnerFrom` | `Type?` | Reuse an existing property from the specified base type instead of registering a new property. | [`AddOwner`](/api/avalonia/styledproperty-1#addowner-method) |
 
 ## Generated direct properties
 
@@ -145,19 +147,21 @@ static (o, v) => o.Status = v);
 
 ### Attribute properties
 
-To implement attribute properties, append them to your source generation declaration in the format of `[GeneratedDirectProperty(/* attribute properties */)]`, e.g.:
+`GeneratedDirectPropertyAttribute` attribute properties are equivalent to the optional parameters of the [`RegisterDirect` method](/api/avalonia/avaloniaproperty#registerdirect-method), which you use if registering the property manually.
+
+To implement them, append them to your source generation declaration in the format of `[GeneratedDirectProperty(/* attribute properties */)]`, e.g.:
 
 ```csharp
 [GeneratedDirectProperty(UnsetValue="Pending")]
 public partial int Status { get; set; }
 ```
 
-| Property | Type | Description |
-|---|---|---|
-| `UnsetValue` | `object?` | The property's value after it is cleared, for example with `ClearValue`. Does not set the initial value, which is determined by the [property initializer](#initial-value). |
-| `DefaultBindingMode` | [`BindingMode`](/api/avalonia/data/bindingmode) | The property's default binding mode. If unset, the property uses `BindingMode.OneWay`. |
-| `EnableDataValidation` | `bool` | Whether the property reports data validation errors. `false` by default. |
-| `AddOwnerFrom` | `Type?` | Reuse an existing property from the specified base type instead of registering a new property. |
+| Property | Type | Description | Equivalent parameter |
+|---|---|---|---|
+| `UnsetValue` | `object?` | The property's value after it is cleared, for example with `ClearValue`. Does not set the initial value, which is determined by the [property initializer](#initial-value). | `unsetValue` |
+| `DefaultBindingMode` | [`BindingMode`](/api/avalonia/data/bindingmode) | The property's default binding mode. If unset, the property uses `BindingMode.OneWay`. | `defaultBindingMode` |
+| `EnableDataValidation` | `bool` | Whether the property reports data validation errors. `false` by default. | `enableDataValidation` |
+| `AddOwnerFrom` | `Type?` | Reuse an existing property from the specified base type instead of registering a new property. | [`AddOwner`](/api/avalonia/styledproperty-1#addowner-method) |
 
 ### Read-only
 
@@ -237,7 +241,9 @@ partial class MyControl
 
 ### Attribute properties
 
-To implement attribute properties, append them to your source generation declaration in the format of `[GeneratedAttachedProperty(/* attribute properties */)]`, e.g.:
+`GeneratedAttachedPropertyAttribute` attribute properties are equivalent to the optional parameters of the [`RegisterAttached` method](/api/avalonia/avaloniaproperty#registerattached-overloads), which you use if registering the property manually.
+
+To implement them, append them to your source generation declaration in the format of `[GeneratedAttachedProperty(/* attribute properties */)]`, e.g.:
 
 ```csharp
 [GeneratedAttachedProperty(
@@ -247,14 +253,14 @@ To implement attribute properties, append them to your source generation declara
 public static partial int GetOrder(Visual element);
 ```
 
-| Property | Type | Description |
-|---|---|---|
-| `DefaultValue` | `object?` | The property's default value. If unset, the default is the default value of `T`. |
-| `Inherits` | `bool` | Whether descendant elements [inherit the property value](/docs/properties/property-value-inheritance). `false` by default. |
-| `DefaultBindingMode` | [`BindingMode`](/api/avalonia/data/bindingmode) | The property's default binding mode. If unset, the property uses `BindingMode.OneWay`. |
-| `ValidateMethodName` | `string?` | Name of a validation method. See [Callback methods](#callback-methods). |
-| `CoerceMethodName` | `string?` | Name of a coercion method. See [Callback methods](#callback-methods). |
-| `AddOwnerFrom` | `Type?` | Reuse an existing property from the specified base type instead of registering a new property. |
+| Property | Type | Description | Equivalent parameter |
+|---|---|---|---|
+| `DefaultValue` | `object?` | The property's default value. If unset, the default is the default value of `T`. | `defaultValue` |
+| `Inherits` | `bool` | Whether descendant elements [inherit the property value](/docs/properties/property-value-inheritance). `false` by default. | `inherits` |
+| `DefaultBindingMode` | [`BindingMode`](/api/avalonia/data/bindingmode) | The property's default binding mode. If unset, the property uses `BindingMode.OneWay`. | `defaultBindingMode` |
+| `ValidateMethodName` | `string?` | Name of a validation method. See [Callback methods](#callback-methods). | `validate` |
+| `CoerceMethodName` | `string?` | Name of a coercion method. See [Callback methods](#callback-methods). | `coerce` |
+| `AddOwnerFrom` | `Type?` | Reuse an existing property from the specified base type instead of registering a new property. | [`AddOwner`](/api/avalonia/styledproperty-1#addowner-method) |
 
 ## Validate and coerce callbacks
 

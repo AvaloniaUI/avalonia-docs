@@ -42,7 +42,9 @@ Manual registration is still fully supported, and you can use both approaches in
 
 ## Styled properties
 
-A styled property stores its value inside the Avalonia property system, not a backing field. As a result, styled properties can participate in styling, animations and value precedence. Use a styled property when you want to allow users to style or animate the property.
+A styled property stores its value inside the Avalonia property system, not a backing field. As a result, styled properties can participate in styling, animations and value precedence.
+
+Use a styled property when you want to allow users to style or animate the property.
 
 :::info
 For more information on using styles in Avalonia, see the [Styles](/docs/styling/styles) guide.

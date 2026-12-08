@@ -3,29 +3,25 @@ id: index
 title: Avalonia property system
 ---
 
-Avalonia has its own property system that extends the standard .NET property model. Avalonia properties provide support for styling, data binding, animation, property value inheritance, and change notification. Understanding the property system is essential for creating custom controls and working effectively with the framework.
+Avalonia's property system extends the standard .NET property model to support styling, data binding, animation, property value inheritance and change notification.
 
 ## Property types
 
-Avalonia defines three kinds of properties, each suited to different scenarios:
+Avalonia defines three kinds of properties:
 
-| Property Type | Base Class | Use Case |
+| Property | Base class | Description |
 |---|---|---|
-| **Styled Property** | `StyledProperty<T>` | Properties that participate in the styling system. This is the most common type. |
-| **Direct Property** | `DirectProperty<TOwner, TValue>` | Properties backed by a conventional C# field, exposed to the Avalonia property system for binding support. Used for performance-sensitive or read-only properties. |
-| **Attached Property** | `AttachedProperty<T>` | Properties that can be set on any [`AvaloniaObject`](/api/avalonia/avaloniaobject), typically used by layout panels (e.g., `Grid.Row`, `DockPanel.Dock`). |
+| Styled property | `StyledProperty<T>` | Participate in the styling system. |
+| Direct property | `DirectProperty<TOwner, TValue>` | Backed by a conventional C# field and support binding. Can be read-only. |
+| Attached property | `AttachedProperty<T>` | Have their own container class and are set on a compatible [`AvaloniaObject`](/api/avalonia/avaloniaobject). |
 
-Since Avalonia 12.2, you can also declare each type with an attribute on a `partial` member, and the property source generator writes the registration for you. The examples on this page show both forms. For the attributes, the generated code and the requirements, see [Source-generated properties](/docs/properties/source-generated-properties).
+You can customize properties to fulfil any requirements you may have that are not covered by Avalonia's built-in options. Since Avalonia 12.2.0, this is typically done through the [property source generator](/docs/properties/source-generated-properties), though manual customization is also possible. Both approaches are covered in more detail on [Defining properties for custom controls](/docs/custom-controls/defining-properties).
 
 ## Styled properties
 
-A `StyledProperty` is the standard property type in Avalonia. Styled properties store their values in the Avalonia property system (not in a backing field), which enables them to participate in styling, animations, and value precedence.
+A styled property stores its value inside the Avalonia property system, not a backing field. As a result, styled properties can participate in styling, animations and value precedence.
 
-### Registering a styled property
-
-<Tabs groupId="property-registration">
-
-<TabItem value="generated" label="Source generator (12.2+)">
+The following example declares a `CornerRadius` styled property with a default value of `0.0`:
 
 ```csharp
 public partial class MyControl : Control
@@ -34,28 +30,6 @@ public partial class MyControl : Control
     public partial double CornerRadius { get; set; }
 }
 ```
-
-</TabItem>
-
-<TabItem value="manual" label="Manual registration">
-
-```csharp
-public class MyControl : Control
-{
-    public static readonly StyledProperty<double> CornerRadiusProperty =
-        AvaloniaProperty.Register<MyControl, double>(nameof(CornerRadius), defaultValue: 0.0);
-
-    public double CornerRadius
-    {
-        get => GetValue(CornerRadiusProperty);
-        set => SetValue(CornerRadiusProperty, value);
-    }
-}
-```
-
-</TabItem>
-
-</Tabs>
 
 The `Register` method accepts the following parameters:
 
