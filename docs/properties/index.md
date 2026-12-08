@@ -31,18 +31,7 @@ public partial class MyControl : Control
 }
 ```
 
-The `Register` method accepts the following parameters:
-
-| Parameter | Description |
-|---|---|
-| `name` | The name of the property. Must match the CLR property name. |
-| `defaultValue` | The default value for the property. |
-| `inherits` | Whether the property value inherits down the visual tree. |
-| `defaultBindingMode` | The default binding mode (`OneWay`, `TwoWay`, `OneTime`, `OneWayToSource`). |
-| `validate` | A function that returns `false` for values that are never valid. |
-| `coerce` | A function that adjusts the value before it is applied (see [Metadata and Callbacks](/docs/properties/metadata-and-callbacks)). |
-
-Each parameter except `name` has a matching property on `GeneratedStyledProperty`. The generator takes the name from the property. See [Attribute properties](/docs/properties/source-generated-properties#attribute-properties).
+Optional parameters for styled properties are listed on the [Source-generated properties](/docs/properties/source-generated-properties#attribute-properties) page.
 
 ### Reusing an existing property
 
