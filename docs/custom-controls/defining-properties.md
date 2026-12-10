@@ -61,7 +61,7 @@ To declare a styled property with the source generator:
 1. Add the `partial` modifier to your control class.
 2. Add a `partial` property with `get` and `set` accessors.
 3. Mark the property with `[GeneratedStyledProperty]`.
-4. Optionally, specify [additional attribute properties](/docs/properties/source-generated-properties#attribute-properties).
+4. Optionally, specify [additional metadata](/docs/properties/metadata-and-callbacks#styled-property-metadata).
 
 The following example declares a `CornerRadius` styled property with a default value of `0.0`:
 
@@ -87,7 +87,7 @@ To register a styled property manually:
 1. Add a `static readonly` field of type `StyledProperty<T>`.
 2. Use the method `AvaloniaProperty.Register` to register.
 3. Provide a CLR getter and setter that call `GetValue` and `SetValue` respectively.
-4. Optionally, specify [additional parameters for the `Register` method](/docs/properties/source-generated-properties#attribute-properties).
+4. Optionally, specify [additional metadata](/docs/properties/metadata-and-callbacks#styled-property-metadata).
 
 :::caution
 The static field must follow the naming convention `[PropertyName]Property`, e.g., `BackgroundProperty`, `FontWeightProperty`. Avalonia uses this convention to map XAML attributes to properties.
@@ -252,7 +252,7 @@ To declare a direct property with the source generator:
 1. Add the `partial` modifier to your control class.
 2. Add a `partial` property with `get` and `set` accessors.
 3. Mark the property with `[GeneratedDirectProperty]`.
-4. Optionally, specify [additional attribute properties](/docs/properties/source-generated-properties#attribute-properties-1).
+4. Optionally, specify [additional metadata](/docs/properties/metadata-and-callbacks#direct-property-metadata).
 5. Optionally, add a property initializer to set the [initial value](/docs/properties/source-generated-properties#initial-value).
 
 The following example declares a `Status` direct property whose unset value is `Pending`:
@@ -274,7 +274,7 @@ To register a direct property manually:
 1. Add a `static readonly` field of type `DirectProperty<TOwner, TValue>`.
 2. Use the method `AvaloniaProperty.RegisterDirect` to register.
 3. Provide getter and setter delegates that point to the backing field.
-4. Optionally, specify [additional parameters for the `RegisterDirect` method](/docs/properties/source-generated-properties#attribute-properties-1).
+4. Optionally, specify [additional metadata](/docs/properties/metadata-and-callbacks#direct-property-metadata).
 
 The following example registers a `Status` direct property whose unset value is `Pending`:
 
@@ -388,7 +388,7 @@ To declare an attached property with the source generator:
 1. Add a `partial` container class. The class does not need to inherit from `AvaloniaObject`, and can be `static`.
 2. Declare a `public static partial` method named `Get[PropertyName]`.
 3. Mark the method with `[GeneratedAttachedProperty]`.
-4. Optionally, specify [additional attribute properties](/docs/properties/source-generated-properties#attribute-properties-2).
+4. Optionally, specify [additional metadata](/docs/properties/metadata-and-callbacks#attached-property-metadata).
 
 ```csharp title="DimExtensions.cs"
 using Avalonia;
@@ -420,7 +420,7 @@ To register an attached property manually:
 1. Add a new container class inheriting from `AvaloniaObject`.
 2. Use the `AvaloniaProperty.RegisterAttached` method to register the attached property.
 3. Provide a CLR getter and setter that call `GetValue` and `SetValue` respectively.
-4. Optionally, specify [additional parameters for the `RegisterAttached` method](/docs/properties/source-generated-properties#attribute-properties-2).
+4. Optionally, specify [additional metadata](/docs/properties/metadata-and-callbacks#attached-property-metadata).
 
 ```csharp title="DimExtensions.cs"
 using Avalonia;

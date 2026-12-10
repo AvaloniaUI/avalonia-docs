@@ -3,7 +3,47 @@ id: metadata-and-callbacks
 title: Metadata and callbacks
 ---
 
-Every Avalonia property has metadata for optional configurations such as default value, binding behavior, validation and coercion logic, etc. You can specify metadata when registering a property and override them for derived types.
+Every Avalonia property has metadata for optional configurations such as default value, binding behavior, validation and coercion logic, etc. You can specify metadata when registering a property, or override them for derived types.
+
+[Source-generated properties](/docs/properties/source-generated-properties) use the attribute properties listed in the tables below. If you are registering a property manually, use the equivalent parameter from the corresponding registration method instead.
+
+## Styled property metadata
+
+Attribute properties are used with [`GeneratedStyledPropertyAttribute`](/api/avalonia/generatedstyledpropertyattribute). Method parameters are used with the [`Register` method](/api/avalonia/avaloniaproperty#register-method).
+
+| Attribute property | Equivalent parameter | Type | Description |
+|---|---|---|---|
+| `DefaultValue` | `defaultValue` | `object?` | The property's default value. If unset, the default is the default value of `T`. |
+| `Inherits` | `inherits` | `bool` | Whether descendant elements [inherit the property value](/docs/properties/property-value-inheritance). `false` by default. |
+| `DefaultBindingMode` | `defaultBindingMode` | [`BindingMode`](/api/avalonia/data/bindingmode) | The property's default binding mode. If unset, the property uses `BindingMode.OneWay`. |
+| `EnableDataValidation` | `enableDataValidation` | `bool` | Whether the property reports data validation errors. `false` by default. |
+| `ValidateMethodName` | `validate` | `string?` | Name of a validation method. See [Callback methods](#callback-methods). |
+| `CoerceMethodName` | `coerce` | `string?` | Name of a coercion method. See [Callback methods](#callback-methods). |
+| `AddOwnerFrom` | [`AddOwner`](/api/avalonia/styledproperty-1#addowner-method) | `Type?` | Reuse an existing property from the specified base type instead of registering a new property. |
+
+## Direct property metadata
+
+Attribute properties are used with [`GeneratedDirectPropertyAttribute`](/api/avalonia/generateddirectpropertyattribute). Method parameters are used with the [`RegisterDirect` method](/api/avalonia/avaloniaproperty#registerdirect-method).
+
+| Attribute property | Equivalent parameter | Type | Description |
+|---|---|---|---|
+| `UnsetValue` | `unsetValue` | `object?` | The property's value after it is cleared, for example with `ClearValue`. Does not set the initial value, which is determined by the [property initializer](#initial-value). |
+| `DefaultBindingMode` | `defaultBindingMode` | [`BindingMode`](/api/avalonia/data/bindingmode) | The property's default binding mode. If unset, the property uses `BindingMode.OneWay`. |
+| `EnableDataValidation` | `enableDataValidation` | `bool` | Whether the property reports data validation errors. `false` by default. |
+| `AddOwnerFrom` | [`AddOwner`](/api/avalonia/styledproperty-1#addowner-method) | `Type?` | Reuse an existing property from the specified base type instead of registering a new property. |
+
+## Attached property metadata
+
+Attribute properties are used with [`GeneratedAttachedPropertyAttribute`](/api/avalonia/generatedattachedpropertyattribute). Method parameters are used with the [`RegisterAttached` method](/api/avalonia/avaloniaproperty#registerattached-overloads).
+
+| Attribute property | Equivalent parameter | Type | Description |
+|---|---|---|---|
+| `DefaultValue` | `defaultValue` | `object?` | The property's default value. If unset, the default is the default value of `T`. |
+| `Inherits` | `inherits` | `bool` | Whether descendant elements [inherit the property value](/docs/properties/property-value-inheritance). `false` by default. |
+| `DefaultBindingMode` | `defaultBindingMode` | [`BindingMode`](/api/avalonia/data/bindingmode) | The property's default binding mode. If unset, the property uses `BindingMode.OneWay`. |
+| `ValidateMethodName` | `validate` | `string?` | Name of a validation method. See [Callback methods](#callback-methods). |
+| `CoerceMethodName` | `coerce` | `string?` | Name of a coercion method. See [Callback methods](#callback-methods). |
+| `AddOwnerFrom` | [`AddOwner`](/api/avalonia/styledproperty-1#addowner-method) | `Type?` | Reuse an existing property from the specified base type instead of registering a new property. |
 
 ## Default values
 

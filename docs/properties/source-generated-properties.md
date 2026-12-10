@@ -87,15 +87,7 @@ To implement them, append them to your source generation declaration in the form
 public partial double CornerRadius { get; set; }
 ```
 
-| Property | Type | Description | Equivalent parameter |
-|---|---|---|---|
-| `DefaultValue` | `object?` | The property's default value. If unset, the default is the default value of `T`. | `defaultValue` |
-| `Inherits` | `bool` | Whether descendant elements [inherit the property value](/docs/properties/property-value-inheritance). `false` by default. | `inherits` |
-| `DefaultBindingMode` | [`BindingMode`](/api/avalonia/data/bindingmode) | The property's default binding mode. If unset, the property uses `BindingMode.OneWay`. | `defaultBindingMode` |
-| `EnableDataValidation` | `bool` | Whether the property reports data validation errors. `false` by default. | `enableDataValidation` |
-| `ValidateMethodName` | `string?` | Name of a validation method. See [Callback methods](#callback-methods). | `validate` |
-| `CoerceMethodName` | `string?` | Name of a coercion method. See [Callback methods](#callback-methods). | `coerce` |
-| `AddOwnerFrom` | `Type?` | Reuse an existing property from the specified base type instead of registering a new property. | [`AddOwner`](/api/avalonia/styledproperty-1#addowner-method) |
+See [Styled property metadata](/docs/properties/metadata-and-callbacks#styled-property-metadata) for a list of attribute properties.
 
 ## Generated direct properties
 
@@ -156,12 +148,7 @@ To implement them, append them to your source generation declaration in the form
 public partial int Status { get; set; }
 ```
 
-| Property | Type | Description | Equivalent parameter |
-|---|---|---|---|
-| `UnsetValue` | `object?` | The property's value after it is cleared, for example with `ClearValue`. Does not set the initial value, which is determined by the [property initializer](#initial-value). | `unsetValue` |
-| `DefaultBindingMode` | [`BindingMode`](/api/avalonia/data/bindingmode) | The property's default binding mode. If unset, the property uses `BindingMode.OneWay`. | `defaultBindingMode` |
-| `EnableDataValidation` | `bool` | Whether the property reports data validation errors. `false` by default. | `enableDataValidation` |
-| `AddOwnerFrom` | `Type?` | Reuse an existing property from the specified base type instead of registering a new property. | [`AddOwner`](/api/avalonia/styledproperty-1#addowner-method) |
+See [Direct property metadata](/docs/properties/metadata-and-callbacks#direct-property-metadata) for a list of attribute properties.
 
 ### Read-only
 
@@ -253,18 +240,13 @@ To implement them, append them to your source generation declaration in the form
 public static partial int GetOrder(Visual element);
 ```
 
-| Property | Type | Description | Equivalent parameter |
-|---|---|---|---|
-| `DefaultValue` | `object?` | The property's default value. If unset, the default is the default value of `T`. | `defaultValue` |
-| `Inherits` | `bool` | Whether descendant elements [inherit the property value](/docs/properties/property-value-inheritance). `false` by default. | `inherits` |
-| `DefaultBindingMode` | [`BindingMode`](/api/avalonia/data/bindingmode) | The property's default binding mode. If unset, the property uses `BindingMode.OneWay`. | `defaultBindingMode` |
-| `ValidateMethodName` | `string?` | Name of a validation method. See [Callback methods](#callback-methods). | `validate` |
-| `CoerceMethodName` | `string?` | Name of a coercion method. See [Callback methods](#callback-methods). | `coerce` |
-| `AddOwnerFrom` | `Type?` | Reuse an existing property from the specified base type instead of registering a new property. | [`AddOwner`](/api/avalonia/styledproperty-1#addowner-method) |
+See [Direct property metadata](/docs/properties/metadata-and-callbacks#direct-property-metadata) for a list of attribute properties.
 
 ## Validate and coerce callbacks
 
 [Styled](#generated-styled-properties) and [attached](#generated-attached-properties) property generations can have validation and coercion methods. `ValidateMethodName` and `CoerceMethodName` name the respective static methods that the generator passes to the registration.
+
+See [Metadata and callbacks](/docs/properties/metadata-and-callbacks) for more information on validation and coercion.
 
 | Callback | Required signature |
 |---|---|
