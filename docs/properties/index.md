@@ -132,6 +132,25 @@ myControl.GetObservable(MyControl.CornerRadiusProperty)
 
 If you need have an object react to property changes, you must override `OnPropertyChanged` instead. See [Responding to property changes](/docs/custom-controls/defining-properties#responding-to-property-changes) for an example.
 
+## Creating a class handler
+
+To create a handler that fires for all instances of the same type, use `AddClassHandler`.
+
+```csharp
+static MyControl()
+{
+    CornerRadiusProperty.Changed.AddClassHandler<MyControl>((control, args) =>
+    {
+        control.OnCornerRadiusChanged(args);
+    });
+}
+
+private void OnCornerRadiusChanged(AvaloniaPropertyChangedEventArgs args)
+{
+    // Handle the change
+}
+```
+
 ## See also
 
 - [Value precedence](/docs/properties/value-precedence): Learn how Avalonia resolves competing property values from styles, animations, and local values.

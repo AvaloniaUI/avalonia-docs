@@ -3,29 +3,33 @@ id: metadata-and-callbacks
 title: Metadata and callbacks
 ---
 
-Every Avalonia property has associated metadata that controls its default value, binding behavior, and optional coercion logic. You can specify metadata when registering a property and override it for derived types.
-
-## Styled property metadata
-
-The `StyledPropertyMetadata<T>` class controls the behavior of styled properties:
-
-| Parameter | Type | Description |
-|---|---|---|
-| `defaultValue` | `T` | The default value for the property. Used when no other value source provides a value. |
-| `defaultBindingMode` | `BindingMode` | The binding mode used when a binding does not specify one explicitly. |
-| `coerce` | `Func<AvaloniaObject, T, T>?` | A callback that can adjust or constrain the property value before it is applied. |
-| `enableDataValidation` | `bool` | Whether the property participates in data validation. |
+Every Avalonia property has metadata for optional configurations such as default value, binding behavior, validation and coercion logic, etc. You can specify metadata when registering a property and override them for derived types.
 
 ## Default values
 
-Specify a default value when registering a property:
+Specify a default value when registering a [styled](/docs/properties/#styled-properties) or [attached](/docs/properties/#attached-properties) property.
+
+<Tabs>
+
+<TabItem value="generated" label="Source generator">
+
+```csharp
+[GeneratedStyledProperty(DefaultValue = 1.0)]
+public partial double Opacity { get; set; }
+```
+
+</TabItem>
+
+<TabItem value="manual" label="Manual registration">
 
 ```csharp
 public static readonly StyledProperty<double> OpacityProperty =
     AvaloniaProperty.Register<MyControl, double>(nameof(Opacity), defaultValue: 1.0);
 ```
 
-With the [source generator](/docs/properties/source-generated-properties), set `DefaultValue` on the attribute instead, for example `[GeneratedStyledProperty(DefaultValue = 1.0)]`. The attribute only accepts compile-time constants, such as numbers, strings, `bool` values, enum values and `null`. A default value such as a brush needs manual registration.
+</TabItem>
+
+</Tabs>
 
 ### Overriding default values
 
@@ -47,8 +51,6 @@ You can also supply full metadata when overriding:
 ```csharp
 static MySpecialButton()
 {
-    // Brushes values are typed as an interface, so they don't convert to
-    // Optional<T> implicitly. Optional<T> is in the Avalonia.Data namespace.
     BackgroundProperty.OverrideMetadata<MySpecialButton>(
         new StyledPropertyMetadata<IBrush?>(new Optional<IBrush?>(Brushes.LightBlue)));
 }
@@ -60,15 +62,19 @@ Metadata overrides must be registered in the static constructor of the type. Ove
 You also can't override the metadata of the type that registered the property. Calling `OverrideDefaultValue` or `OverrideMetadata` for that type throws an `InvalidOperationException`, because its metadata is already set.
 :::
 
-## Value coercion
+## Coercion
 
 A coercion callback adjusts the property value before it is stored. This is useful for enforcing constraints, such as clamping a number to a valid range.
 
+The coercion callback receives the `AvaloniaObject` instance and the proposed value, and returns the adjusted value. Coercion runs every time the effective value changes, regardless of the value source.
+
+Coercion is supported for [styled](/docs/properties/#styled-properties) and [attached](/docs/properties/#attached-properties) properties. Direct properties requiring coercion need [custom logic in the CLR setter](#coercion-and-validation-for-direct-properties).
+
 <Tabs groupId="property-registration">
 
-<TabItem value="generated" label="Source generator (12.2+)">
+<TabItem value="generated" label="Source generator">
 
-Name the coercion method with `CoerceMethodName`. The method has the same signature as for manual registration:
+Name the coercion method with `CoerceMethodName`, then put the coercion logic in the named method.
 
 ```csharp
 [GeneratedStyledProperty(DefaultValue = 0.0, CoerceMethodName = nameof(CoerceProgress))]
@@ -109,11 +115,9 @@ public double Progress
 
 </Tabs>
 
-The coercion callback receives the `AvaloniaObject` instance and the proposed value, and returns the adjusted value. Coercion runs every time the effective value changes, regardless of the value source (local, style, animation, and similar).
-
 ### Triggering re-coercion
 
-If your coercion logic depends on another property, you can trigger re-coercion when that other property changes:
+If your coercion logic depends on another property, you can trigger re-coercion when that other property changes using `OnPropertyChanged`.
 
 ```csharp
 protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -128,15 +132,17 @@ protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs chang
 }
 ```
 
-## Value validation
+## Validation
 
 A validation callback rejects values that are never valid for a property. Unlike coercion, validation does not adjust the value. It returns `true` to accept or `false` to reject. Invalid values throw an exception.
 
+Validation is supported for [styled](/docs/properties/#styled-properties) and [attached](/docs/properties/#attached-properties) properties. Direct properties requiring validation need [custom logic in the CLR setter](#coercion-and-validation-for-direct-properties).
+
 <Tabs groupId="property-registration">
 
-<TabItem value="generated" label="Source generator (12.2+)">
+<TabItem value="generated" label="Source generator">
 
-`ValidateMethodName` takes the name of a static method, so the validation logic goes in a named method instead of a lambda:
+Name the validation method with `ValidateMethodName`, then put the validation logic in the named method.
 
 ```csharp
 [GeneratedStyledProperty(DefaultValue = 1, ValidateMethodName = nameof(ValidateColumnSpan))]
@@ -167,78 +173,16 @@ public int ColumnSpan
 
 </Tabs>
 
-Setting `ColumnSpan` to `0` or a negative number will throw an exception.
-
 :::info
-Validation is set once at registration time and cannot be overridden per type. Use coercion when you need per-type or instance-dependent value adjustment. For the same reason, a generated property can't combine `ValidateMethodName` with `AddOwnerFrom`.
+Validation is set once at registration and cannot be overridden per type. Use coercion when you need per-type or instance-dependent value adjustment.
 :::
 
-## Responding to property changes
 
-These approaches work the same way for generated properties. The source generator attributes don't have a change callback option.
+## Coercion and validation for direct properties
 
-### Override `OnPropertyChanged`
+[Direct properties](/docs/properties/#direct-properties) do not support coercion and validation through metadata. If you need these functions, implement them in the CLR property setter instead.
 
-The most common way to respond to property changes in a custom control:
-
-```csharp
-protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-{
-    base.OnPropertyChanged(change);
-
-    if (change.Property == IsExpandedProperty)
-    {
-        var wasExpanded = change.GetOldValue<bool>();
-        var isExpanded = change.GetNewValue<bool>();
-        UpdateVisualState(isExpanded);
-    }
-}
-```
-
-### `GetObservable`
-
-Subscribe to changes on a specific object from external code:
-
-```csharp
-myControl.GetObservable(MyControl.IsExpandedProperty)
-    .Subscribe(isExpanded =>
-    {
-        Console.WriteLine($"IsExpanded is now {isExpanded}");
-    });
-```
-
-### Class handlers
-
-Register a handler that fires for all instances of a type. This is typically done in a static constructor:
-
-```csharp
-static MyControl()
-{
-    IsExpandedProperty.Changed.AddClassHandler<MyControl>((control, args) =>
-    {
-        control.OnIsExpandedChanged(args);
-    });
-}
-
-private void OnIsExpandedChanged(AvaloniaPropertyChangedEventArgs args)
-{
-    // Handle the change
-}
-```
-
-## Direct property metadata
-
-Direct properties use `DirectPropertyMetadata<T>`:
-
-| Parameter | Type | Description |
-|---|---|---|
-| `unsetValue` | `T` | The value used when the property is cleared. This serves as the effective default for direct properties. |
-| `defaultBindingMode` | `BindingMode` | The default binding mode. |
-| `enableDataValidation` | `bool` | Whether the property participates in data validation. |
-
-With `[GeneratedDirectProperty]`, set these with the `UnsetValue`, `DefaultBindingMode` and `EnableDataValidation` attribute properties.
-
-Direct properties do not support coercion or value validation through metadata. Implement these checks in the CLR property setter instead:
+The [property source generator](/docs/properties/source-generated-properties) cannot customize a setter as shown here. You must manually register a property if it has setter checks.
 
 ```csharp
 private int _retryCount;
@@ -254,8 +198,6 @@ public int RetryCount
     }
 }
 ```
-
-The source generator writes the accessors of a generated direct property, so a property with setter checks like this one needs manual registration.
 
 ## See also
 
