@@ -1,6 +1,8 @@
 ---
 id: metadata-and-callbacks
 title: Metadata and callbacks
+description: Avalonia property metadata options, including default values, binding modes, coercion and validation, for source-generated and manually registered properties.
+doc-type: reference
 ---
 
 Every Avalonia property has metadata for optional configurations such as default value, binding behavior, validation and coercion logic, etc. You can specify metadata when registering a property, or override them for derived types.
@@ -244,4 +246,4 @@ public int RetryCount
 - [Property system overview](/docs/properties): Overview of property types and registration.
 - [Value precedence](/docs/properties/value-precedence): How the property system resolves values from multiple sources.
 - [Property value inheritance](/docs/properties/property-value-inheritance): How values propagate down the tree.
-- [Source-generated properties](/docs/properties/source-generated-properties): Reference for declaring properties with the source generator attributes.
+- [Source-generated properties](/docs/properties/source-generated-properties): Reference for declaring properties with the property source generator.
