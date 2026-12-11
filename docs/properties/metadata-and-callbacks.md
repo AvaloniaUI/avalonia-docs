@@ -19,8 +19,8 @@ Attribute properties are used with [`GeneratedStyledPropertyAttribute`](/api/ava
 | `Inherits` | `inherits` | `bool` | Whether descendant elements [inherit the property value](/docs/properties/property-value-inheritance). `false` by default. |
 | `DefaultBindingMode` | `defaultBindingMode` | [`BindingMode`](/api/avalonia/data/bindingmode) | The property's default binding mode. If unset, the property uses `BindingMode.OneWay`. |
 | `EnableDataValidation` | `enableDataValidation` | `bool` | Whether the property reports data validation errors. `false` by default. |
-| `ValidateMethodName` | `validate` | `string?` | Name of a validation method. See [Callback methods](#callback-methods). |
-| `CoerceMethodName` | `coerce` | `string?` | Name of a coercion method. See [Callback methods](#callback-methods). |
+| `ValidateMethodName` | `validate` | `string?` | [Validation](#validation) method. |
+| `CoerceMethodName` | `coerce` | `string?` | [Coercion](#coercion) method. |
 | `AddOwnerFrom` | [`AddOwner`](/api/avalonia/styledproperty-1#addowner-method) | `Type?` | Reuse an existing property from the specified base type instead of registering a new property. |
 
 ## Direct property metadata
@@ -29,12 +29,12 @@ Attribute properties are used with [`GeneratedDirectPropertyAttribute`](/api/ava
 
 | Attribute property | Equivalent parameter | Type | Description |
 |---|---|---|---|
-| `UnsetValue` | `unsetValue` | `object?` | The property's value after it is cleared, for example with `ClearValue`. Does not set the initial value, which is determined by the [property initializer](#initial-value). |
+| `UnsetValue` | `unsetValue` | `object?` | The property's value after it is cleared, for example with `ClearValue`. Does not set the initial value, which is determined by the [property initializer](/docs/properties/source-generated-properties#initial-value). |
 | `DefaultBindingMode` | `defaultBindingMode` | [`BindingMode`](/api/avalonia/data/bindingmode) | The property's default binding mode. If unset, the property uses `BindingMode.OneWay`. |
 | `EnableDataValidation` | `enableDataValidation` | `bool` | Whether the property reports data validation errors. `false` by default. |
-| `AddOwnerFrom` | [`AddOwner`](/api/avalonia/styledproperty-1#addowner-method) | `Type?` | Reuse an existing property from the specified base type instead of registering a new property. |
+| `AddOwnerFrom` | [`AddOwner`](/api/avalonia/directproperty-2#addowner-method) | `Type?` | Reuse an existing property from the specified base type instead of registering a new property. |
 
-## Attached property metadata
+## Attached property metadata
 
 Attribute properties are used with [`GeneratedAttachedPropertyAttribute`](/api/avalonia/generatedattachedpropertyattribute). Method parameters are used with the [`RegisterAttached` method](/api/avalonia/avaloniaproperty#registerattached-overloads).
 
@@ -43,9 +43,9 @@ Attribute properties are used with [`GeneratedAttachedPropertyAttribute`](/api/a
 | `DefaultValue` | `defaultValue` | `object?` | The property's default value. If unset, the default is the default value of `T`. |
 | `Inherits` | `inherits` | `bool` | Whether descendant elements [inherit the property value](/docs/properties/property-value-inheritance). `false` by default. |
 | `DefaultBindingMode` | `defaultBindingMode` | [`BindingMode`](/api/avalonia/data/bindingmode) | The property's default binding mode. If unset, the property uses `BindingMode.OneWay`. |
-| `ValidateMethodName` | `validate` | `string?` | Name of a validation method. See [Callback methods](#callback-methods). |
-| `CoerceMethodName` | `coerce` | `string?` | Name of a coercion method. See [Callback methods](#callback-methods). |
-| `AddOwnerFrom` | [`AddOwner`](/api/avalonia/styledproperty-1#addowner-method) | `Type?` | Reuse an existing property from the specified base type instead of registering a new property. |
+| `ValidateMethodName` | `validate` | `string?` | [Validation](#validation) method. |
+| `CoerceMethodName` | `coerce` | `string?` | [Coercion](#coercion) method. |
+| `AddOwnerFrom` | [`AddOwner`](/api/avalonia/attachedproperty-1#addowner-method) | `Type?` | Reuse an existing property from the specified base type instead of registering a new property. |
 
 ## Default values
 

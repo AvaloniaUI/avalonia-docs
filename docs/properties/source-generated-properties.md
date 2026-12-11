@@ -7,7 +7,7 @@ doc-type: reference
 
 The Avalonia property source generator automatically turns a `partial` member into an Avalonia property. The source generator is included with the core `Avalonia` package.
 
-This page is the technical reference for the property source generator, listing attributes, generated code and diagnostics. For task-based guidance on working with properties, see [Defining properties](/docs/custom-controls/defining-properties#generated-or-manual-registration). For how to migrating properties from a WPF project, see [WPF properties migration](/docs/migration/wpf/properties#source-generated-properties).
+This page is the technical reference for the property source generator, listing attributes, generated code and diagnostics. For task-based guidance on working with properties, see [Defining properties](/docs/custom-controls/defining-properties#generated-or-manual-registration). For how to migrate properties from a WPF project, see [WPF property migration](/docs/migration/wpf/properties).
 
 ## Basic usage
 
@@ -25,7 +25,7 @@ The generator writes one new file per containing class, in the format of `[Names
 - **C# version:** 13 or later.*
 - **`partial` modifier:** On the property or method, as well as its containing class.
 - **Containing class:** Styled and direct properties require a class derived from [`AvaloniaObject`](/api/avalonia/avaloniaobject). Attached properties can use any class.
-- **Generator enabled:** The `AvaloniaPropertyGeneratorIsEnabled` MSBuild property must be `true`. It is enabled by default. If desired, you can [disable the generator](#turning-off-the-generator).
+- **Generator enabled:** The `AvaloniaPropertyGeneratorIsEnabled` MSBuild property must be `true`. It is enabled by default. If desired, you can [disable the generator](#turning-off-the-source-generator).
 
 \* The default C# version depends on your .NET target, e.g., .NET 8 uses C# 12 by default. To use a different C# version, set `LangVersion` in the `.csproj` file.
 
@@ -145,7 +145,7 @@ To implement them, append them to your source generation declaration in the form
 
 ```csharp
 [GeneratedDirectProperty(UnsetValue="Pending")]
-public partial int Status { get; set; }
+public partial string? Status { get; set; }
 ```
 
 See [Direct property metadata](/docs/properties/metadata-and-callbacks#direct-property-metadata) for a list of attribute properties.
@@ -164,7 +164,9 @@ public partial class MyControl : AvaloniaObject
 
 ### Initial value
 
-Add a property initializer after the `get` and `set` accessors to give the property an initial value.
+ With C# 14 or later, add a property initializer after the `get` and `set` accessors to give the property an initial value.
+ 
+ With C# 13, assign the initial value in the constructor of the containing class instead.
 
 ```csharp
 public partial class MyControl : AvaloniaObject
@@ -189,7 +191,7 @@ using Avalonia;
 
 ...
 
-public partial class MyControl : AvaloniaObject
+public partial class DimExtensions : AvaloniaObject
 {
     [GeneratedAttachedProperty]
     public static partial bool GetIsDimmed(Control element);
@@ -201,7 +203,7 @@ public partial class MyControl : AvaloniaObject
 <TabItem value="generated" label="Generated property">
 
 ```csharp
-partial class MyControl
+partial class DimExtensions
 {
 #nullable enable annotations
     /// <summary>
@@ -234,13 +236,13 @@ To implement them, append them to your source generation declaration in the form
 
 ```csharp
 [GeneratedAttachedProperty(
-    DefaultValue = false,
-    ValidateMethodName = nameof(ValidateIsDimmed),
-    CoerceMethodName = nameof(CoerceIsDimmed))]
-public static partial int GetOrder(Visual element);
+    DefaultValue = 5,
+    ValidateMethodName = nameof(ValidateStarRating),
+    CoerceMethodName = nameof(CoerceStarRating))]
+public static partial int GetStarRating(Control element);
 ```
 
-See [Direct property metadata](/docs/properties/metadata-and-callbacks#direct-property-metadata) for a list of attribute properties.
+See [Attached property metadata](/docs/properties/metadata-and-callbacks#attached-property-metadata) for a list of attribute properties.
 
 ## Validate and coerce callbacks
 
@@ -257,6 +259,7 @@ See [Metadata and callbacks](/docs/properties/metadata-and-callbacks) for more i
 [GeneratedStyledProperty(
     ValidateMethodName = nameof(ValidateCornerRadius),
     CoerceMethodName = nameof(CoerceCornerRadius))]
+public partial double CornerRadius { get; set; }
 
 private static bool ValidateCornerRadius(int value) => // Validation logic
 
@@ -284,7 +287,7 @@ The analyzers included in the `Avalonia` package report the following diagnostic
 | AVP2003 | Error | The `DefaultValue` or `UnsetValue` is incompatible with the property type. This includes `null` for a non-nullable type. | No |
 | AVP2004 | Error | The `AddOwnerFrom` type has no static `[Name]Property` member of the same kind and value type. | No |
 | AVP2005 | Error | A method marked with `GeneratedAttachedProperty` does not follow the [required convention](#generated-attached-properties). | No |
-| AVP2006 | Error | A `ValidateMethodName` or `CoerceMethodName` value does not resolve to a matching [callback method](#callback-methods). | Yes, without the callback |
+| AVP2006 | Error | A `ValidateMethodName` or `CoerceMethodName` value does not resolve to a matching [callback method](#validate-and-coerce-callbacks). | Yes, without the callback |
 | AVP2007 | Error | The member or a containing class isn't `partial`, or the language version is earlier than C# 13. | No |
 | AVP2008 | Error | A property marked with [`GeneratedStyledProperty`](#generated-styled-properties) or [`GeneratedDirectProperty`](#generated-direct-properties) does not follow the required conventions. | No |
 | AVP2100 | Warning | The property name ends with `Property`. This means the generated field name ends with `PropertyProperty`. | Yes |
