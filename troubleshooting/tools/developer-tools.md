@@ -12,8 +12,6 @@ tags:
 
 ## Reporting issues
 
-Developer Tools uses a GitHub repository to track bugs and feature requests: [AvaloniaUI/AvaloniaUI.DeveloperTools](https://github.com/AvaloniaUI/AvaloniaUI.DeveloperTools/issues).
-
 Before you open an issue, collect the following information at a minimum:
 
 1. Steps to reproduce the problem.

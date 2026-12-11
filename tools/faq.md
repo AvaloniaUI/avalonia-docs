@@ -20,10 +20,6 @@ All the legacy tooling remains open-source and available on GitHub:
 
 You can continue using them as they are today, or fork and maintain them independently if you prefer.
 
-#### Can I continue using the legacy tools?
-
-Yes. The legacy open-source Visual Studio extension remains available to clone and build at [github.com/AvaloniaUI/AvaloniaVS](https://github.com/AvaloniaUI/AvaloniaVS). The legacy Dev Tools source remains available. The original TreeDataGrid remains available. All are MIT licensed and can be used, forked, or maintained by anyone.
-
 #### When does my Community License expire?
 
 Community Licenses do not expire as long as you remain eligible. However, if your circumstances change (e.g., your organization grows beyond the eligibility thresholds), you must upgrade to a paid license.
