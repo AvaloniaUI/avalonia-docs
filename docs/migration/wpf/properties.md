@@ -324,47 +324,50 @@ For a detailed breakdown of how Avalonia resolves property values, see the [Valu
 
 ## Common gotchas
 
-### No PropertyMetadata constructor with a default value
+### No `PropertyMetadata` constructor with a default value
 
-In WPF, you often write `new PropertyMetadata(someDefault)`. In Avalonia, there is no `PropertyMetadata` class. Default values are passed directly to `Register` using the `defaultValue:` named parameter.
+In WPF, you often write `new PropertyMetadata(someDefault)`. In Avalonia, there is no `PropertyMetadata` class. Default values are passed directly to `Register` using the `defaultValue:` named parameter, or the `DefaultValue` attribute property if using the source generator.
 
-### SetAndRaise replaces SetValue for DirectProperty
+### `SetAndRaise` replaces `SetValue` for direct properties
 
-If you register a `DirectProperty`, you must use `SetAndRaise` in the CLR setter instead of `SetValue`. Calling `SetValue` on a `DirectProperty` will throw an exception.
+In Avalonia, if you register a `DirectProperty` manually, you must use `SetAndRaise` in the CLR setter instead of `SetValue`. Calling `SetValue` on a `DirectProperty` throws an exception.
 
 ```csharp
-// Correct for DirectProperty
 public string Status
 {
     get => _status;
+// highlight-next-line
     private set => SetAndRaise(StatusProperty, ref _status, value);
 }
 ```
 
-### StyledProperty values live in the property system
+### `StyledProperty` values live in the property system
 
-Unlike `DirectProperty`, a `StyledProperty` does not use a backing field. Values are stored internally by the Avalonia property system. If you try to add a backing field and read from it, you will get stale data. Always use `GetValue` and `SetValue`.
+Unlike direct properties, a styled property does not use a backing field. Values are stored internally by the Avalonia property system. If you try to add a backing field and read from it, you get stale data. Always use `GetValue` and `SetValue`.
 
-### Use AddOwner instead of OverrideMetadata for shared properties
+### Use `AddOwner` instead of `OverrideMetadata` for shared properties
 
-In WPF, you might call `OverrideMetadata` to reuse an existing `DependencyProperty` in a subclass with different metadata. In Avalonia, the equivalent pattern for sharing a property across unrelated types is `AddOwner`:
+In WPF, you might call `OverrideMetadata` to reuse an existing `DependencyProperty` in a subclass with different metadata. In Avalonia, the equivalent pattern for sharing a property across unrelated types is the `AddOwner` method.  The [property source generator](/docs/properties/source-generated-properties) accepts `AddOwnerFrom` on the `[Generated]` attribute, which does the same thing.
 
-```csharp
-public static readonly StyledProperty<IBrush?> BackgroundProperty =
-    Border.BackgroundProperty.AddOwner<MyControl>();
-```
-
-This registers the same property on your control type, and you can optionally override the default value at the same time:
+Here is how you could reuse the `Background` property from the `Border` control.
 
 ```csharp
-public static readonly StyledProperty<IBrush?> BackgroundProperty =
-    Border.BackgroundProperty.AddOwner<MyControl>(
-        // Brushes values are typed as an interface, so they don't convert to
-        // Optional<T> implicitly. Optional<T> is in the Avalonia.Data namespace.
-        new StyledPropertyMetadata<IBrush?>(new Optional<IBrush?>(Brushes.Gray)));
-```
+// Source-generated
+public partial class MyCustomControl : Control
+{
+    [GeneratedStyledProperty(AddOwnerFrom = typeof(Border))]
+    public partial IBrush? Background { get; set; }
+}
 
-With the [source generator](#source-generated-properties), `[GeneratedStyledProperty(AddOwnerFrom = typeof(Border))]` on a `partial` property is the equivalent of the first example. The second example needs manual registration, because `Brushes.Gray` isn't a constant.
+// Manual registration
+public static readonly StyledProperty<IBrush?> BackgroundProperty =
+    Border.BackgroundProperty.AddOwner<MyCustomControl>(
+
+        // Optional: Override the default value at the same time.
+        new StyledPropertyMetadata<IBrush?>(new Optional<IBrush?>(Brushes.Gray))
+        
+        );
+```
 
 ## See also
 
