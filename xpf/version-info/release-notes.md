@@ -3,6 +3,15 @@ id: release-notes
 title: Release notes
 ---
 
+## XPF 1.6.12 (2026-12-17)
+* Fixed splash screens waiting for activation
+
+## XPF 1.6.11 (2026-12-17)
+* Avalonia version updated from 11.3.23 to 11.3.24
+  * Line breaking improvements
+* Localized buttons in MessageBox
+* Fixed ComboBox closing on touch up
+
 ## XPF 1.6.10 (2026-11-23)
 * Avalonia version updated from 11.3.22 to 11.3.23
 * Fixed crash when using buttons on a pen device
