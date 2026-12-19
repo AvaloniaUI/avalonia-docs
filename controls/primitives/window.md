@@ -50,7 +50,7 @@ A new window does not inherit the data context of the window that opens it. Each
 | `ShowInTaskbar` | `bool` | Whether the window appears in the OS taskbar. |
 | `Topmost` | `bool` | Whether the window stays above all other windows. |
 | `WindowDecorations` | `WindowDecorations` | Whether to show the window chrome and/or borders. `Full`, `BorderOnly`, or `None`. |
-| `ExtendClientAreaToDecorationsHint` | `bool` | When `True`, your content extends into the title bar area so you can create custom chrome with [`WindowDrawnDecorations`](/controls/primitives/windowdrawndecorations). |
+| `ExtendClientAreaToDecorationsHint` | `bool` | When `True`, your content extends into the title bar area so you can create custom chrome with [`WindowDrawnDecorations`](/controls/primitives/windowdrawndecorations) or position native macOS window buttons with [`MacOSTrafficLightsHost`](/controls/primitives/macostrafficlightshost) (Avalonia 12.3+). |
 | `TransparencyLevelHint` | `IReadOnlyList<WindowTransparencyLevel>` | Window transparency. `None`, `Transparent`, `Blur`, `AcrylicBlur`, `Mica`. Default is an empty array.<br /><br />See [How to work with windows](/docs/how-to/window-how-to) for details. |
 | `ClosingBehavior` | `WindowClosingBehavior` | How child windows behave when the owner window closes.<br /><br />`OwnerAndChildWindows` is the default and closes children before the owner. If a child cancels the close, the owner's close is also cancelled.<br /><br />`OwnerWindowOnly` closes the owner directly. Children are also closed, but their `Closing` events are skipped so they cannot cancel. |
 
@@ -103,6 +103,7 @@ For examples of how to use these methods, see [How to: Work with windows](/docs/
 - [Main window](/docs/fundamentals/main-window)
 - [How to: Work with windows](/docs/how-to/window-how-to)
 - [`WindowDrawnDecorations`](/controls/primitives/windowdrawndecorations)
+- [`MacOSTrafficLightsHost`](/controls/primitives/macostrafficlightshost)
 - [`ContentControl`](/controls/data-display/contentcontrol)
 - [`UserControl`](/controls/primitives/usercontrol)
 - [`Window` source code (GitHub)](https://github.com/AvaloniaUI/Avalonia/blob/master/src/Avalonia.Controls/Window.cs)
