@@ -412,6 +412,41 @@ Interactive controls inside a `TitleBar` region, such as buttons, should be give
 
 See the [`WindowDecorationsElementRole` API reference](/api/avalonia/input/windowdecorationselementrole) for a full list of `ElementRole` values.
 
+### Positioning macOS window buttons
+
+On macOS, keeping `WindowDecorations="Full"` (the default) with `ExtendClientAreaToDecorationsHint="True"` retains the native close, minimize, and zoom ("traffic light") buttons over your extended content. Starting with Avalonia 12.3, place a [`MacOSTrafficLightsHost`](/controls/primitives/macostrafficlightshost) control inside your custom title bar to reserve space for those buttons and align them with your layout.
+
+1. Keep `WindowDecorations` set to `Full` and set `ExtendClientAreaToDecorationsHint="True"` on the `<Window>`.
+2. Add a `MacOSTrafficLightsHost` to your custom title bar container.
+3. Use [`OnPlatform`](/docs/platform-specific-guides/xaml#onplatform-markup-extension) for any margin on the host so that non-macOS platforms do not reserve extra padding.
+
+```xml
+<Window ExtendClientAreaToDecorationsHint="True">
+  <Grid RowDefinitions="52,*">
+
+    <!-- Custom title bar with native macOS buttons -->
+    <Grid Grid.Row="0"
+          ColumnDefinitions="Auto,*"
+          Background="#20808080"
+          WindowDecorationProperties.ElementRole="TitleBar">
+      <MacOSTrafficLightsHost Margin="{OnPlatform '0', macOS='16,0'}" />
+      <TextBlock Grid.Column="1"
+                 Text="My App"
+                 Margin="12,0"
+                 VerticalAlignment="Center" />
+    </Grid>
+
+    <!-- Content -->
+    <ContentControl Grid.Row="1" Content="Hello world!" />
+
+  </Grid>
+</Window>
+```
+
+`MacOSTrafficLightsHost` measures to the native button group's size on macOS (or `0, 0` on other platforms and in native full-screen mode) and centers the buttons within its arranged bounds. To restore the default system button position at runtime, set `IsVisible="False"` on the host.
+
+To read the native button group's dimensions in code, call `MacOSTrafficLightsHost.GetTrafficLightsSize(window)`. See the [`MacOSTrafficLightsHost` reference](/controls/primitives/macostrafficlightshost) for layout and hit-testing details.
+
 ## Window transparency
 
 ### Setting transparency effects
@@ -479,6 +514,7 @@ Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://MyApp/Assets/app-icon.i
 ## See also
 
 - [Window control reference](/controls/primitives/window): Full property, event and method tables for `Window`.
+- [MacOSTrafficLightsHost control reference](/controls/primitives/macostrafficlightshost): Positioning native macOS window buttons in a custom title bar.
 - [Main window](/docs/fundamentals/main-window): The primary application window.
 - [How to: Work with dialogs](/docs/how-to/dialogs-how-to): Dialog patterns and file pickers.
 - [Application lifetimes](/docs/fundamentals/application-lifetimes): Desktop vs mobile lifetime models.
