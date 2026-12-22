@@ -275,7 +275,7 @@ claude mcp list
 </TabItem>
 <TabItem value="claude-desktop" label="Claude Desktop">
 
-1. Open **Settings → Developer** and click **Edit Config**.
+1. Open **Settings → Desktop app** and click **Edit Config**.
 2. Add the DevTools MCP server to `claude_desktop_config.json`:
 
 ```json
