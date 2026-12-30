@@ -37,6 +37,26 @@ See [Application name and identity](/docs/platform-specific-guides/macos#applica
 
 ## Packaging
 
+### Common issues
+
+#### Sandboxed app aborts at startup with a `launchservicesd` denial
+
+The app quits during startup, before any window appears, when it runs inside the App Sandbox (for example, from TestFlight or the Mac App Store). The sandbox log contains:
+
+```text
+deny(1) mach-lookup com.apple.coreservices.launchservicesd
+```
+
+Check how you published the app:
+
+1. Publish with `-p:PublishSingleFile=true`. This is the recommended setup for App Store builds.
+2. If you ship a multi-file publish, verify that `Contents/MacOS/` contains only Mach-O executables, and that every `.dll` and other non-executable file has been moved out of it.
+3. Review the `DisableSetProcessName` option in `MacOSPlatformOptions`, which stops Avalonia from calling private LaunchServices functions to set the process name.
+
+See [Sandbox and bundle](/docs/deployment/macos#sandbox-and-bundle) for the bundle layout rules and an example of each setting.
+
+### Other packaging issues
+
 1. Review Parcel's build logs for error information
 2. Check the [Apple Bundle Programming Guide](https://developer.apple.com/library/archive/documentation/CoreFoundation/Conceptual/CFBundles/Introduction/Introduction.html) for bundle requirements
 
