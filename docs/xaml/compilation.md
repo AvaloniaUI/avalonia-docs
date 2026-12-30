@@ -132,11 +132,13 @@ error AVLN2000: Unable to resolve property 'Naem' on type 'MyApp.ViewModels.Pers
 
 ### Suppressing errors for dynamic scenarios
 
-If you need runtime-resolved bindings for specific cases (e.g., binding to `dynamic` or `ExpandoObject`), use `ReflectionBinding`:
+If a binding path can only be resolved against the runtime type of the source, use `ReflectionBinding`:
 
 ```xml
 <TextBlock Text="{ReflectionBinding SomeDynamicProperty}" />
 ```
+
+`ReflectionBinding` does not resolve `ExpandoObject` members. To bind to keys that are only known at runtime, use an indexer instead. See [Indexers with string keys](/docs/data-binding/data-binding-syntax#indexers-with-string-keys).
 
 ### Design-time data types
 

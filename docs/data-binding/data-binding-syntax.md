@@ -65,6 +65,43 @@ If the data source can be indexed (such as an array or list), then you can add t
 <TextBlock Text="{Binding Students[0].Name}"/>
 ```
 
+### Indexers with string keys
+
+An index can also be a string key. This binds to the `"Name"` entry of a `Values` property that has a string indexer, such as a `Dictionary<string, string>`:
+
+```xml
+<TextBlock Text="{Binding Values[Name]}"/>
+```
+
+Use this to bind to data whose keys are only known at runtime, such as values that you previously stored in an `ExpandoObject`. `ReflectionBinding` does not resolve `ExpandoObject` members, so copy the values into an object that has a public indexer.
+
+The binding reads the current value, but it updates only when the source raises change notification for the indexer. `Dictionary<TKey, TValue>` does not raise change notification. Use `AvaloniaDictionary<TKey, TValue>`, or implement `INotifyPropertyChanged` on your own class and raise `PropertyChanged` with the name `Item[key]` when an entry changes:
+
+```csharp
+public class DynamicValues : INotifyPropertyChanged
+{
+    private readonly Dictionary<string, object?> _values = new();
+
+    public object? this[string key]
+    {
+        get => _values.TryGetValue(key, out var value) ? value : null;
+        set
+        {
+            _values[key] = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs($"Item[{key}]"));
+        }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+}
+```
+
+A `TwoWay` binding such as `{Binding Values[Name], Mode=TwoWay}` writes back through the indexer setter.
+
+:::note
+Indexer bindings respond to `Item[key]` from Avalonia 12.1.5 and 12.2.0. In earlier v12 versions, raise `PropertyChanged` with the name `Item` instead. Either name refreshes every indexer binding on the object, not only the binding for that key.
+:::
+
 ### Null conditional operator
 
 Use the `?.` operator in a binding path to safely navigate through properties that may be `null`. If any segment in the path is `null`, the binding produces a `null` value instead of throwing an exception:
