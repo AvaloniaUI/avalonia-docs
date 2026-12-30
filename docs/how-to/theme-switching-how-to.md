@@ -216,7 +216,7 @@ public static class MyThemeVariants
 }
 ```
 
-Then add a matching `ThemeDictionary` entry keyed to your custom variant using the x:Static directive:
+Then add a matching `ThemeDictionary` entry keyed to your custom variant using the `x:Static` markup extension:
 
 ```xml
 <ResourceDictionary.ThemeDictionaries>
@@ -230,7 +230,7 @@ Then add a matching `ThemeDictionary` entry keyed to your custom variant using t
 To activate your custom variant, assign it to `RequestedThemeVariant` just as you would with the built-in variants:
 
 ```csharp
-app.RequestedThemeVariant = HighContrast;
+app.RequestedThemeVariant = MyThemeVariants.HighContrast;
 ```
 
 ## See also

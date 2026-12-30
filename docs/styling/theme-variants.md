@@ -136,6 +136,43 @@ Resources defined in `ThemeDictionaries` are only available when using the `Dyna
 
 For more details about using resources, see the [resources](/docs/app-development/resource-dictionary) page.
 
+### Keying a theme dictionary to a custom variant
+
+A plain string key only works for the built-in variants `Default`, `Light`, and `Dark`. Any other string, such as `x:Key="DarkHighContrast"`, fails at runtime with this error:
+
+```text
+ThemeVariant type converter supports only build in variants. For custom variants please use x:Static markup extension.
+```
+
+To use a custom variant, define it as a static `ThemeVariant` in C#. The second constructor argument is the variant Avalonia falls back to when a resource is missing from your custom dictionary:
+
+```csharp
+using Avalonia.Styling;
+
+namespace MyApp;
+
+public static class MyThemeVariants
+{
+    public static ThemeVariant DarkHighContrast { get; } = new(nameof(DarkHighContrast), ThemeVariant.Dark);
+}
+```
+
+Then reference it with the `x:Static` markup extension as the dictionary key:
+
+```xml
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="using:MyApp">
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="{x:Static local:MyThemeVariants.DarkHighContrast}">
+      <SolidColorBrush x:Key="BackgroundBrush">Black</SolidColorBrush>
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>
+```
+
+To activate the variant at runtime, see [Custom theme variants](/docs/how-to/theme-switching-how-to#custom-theme-variants).
+
 ## See also
 
 - [Resource dictionaries](/docs/app-development/resource-dictionary)
