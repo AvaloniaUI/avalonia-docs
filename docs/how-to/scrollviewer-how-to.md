@@ -130,6 +130,67 @@ scrollViewer.GetObservable(ScrollViewer.OffsetProperty).Subscribe(offset =>
 
 This approach integrates well with Avalonia's reactive property system and fires on every offset change, including programmatic ones.
 
+## Determine which items are visible
+
+To find which items of an `ItemsControl` inside a `ScrollViewer` are on screen, compare each realized container's bounds with the viewport. Transform each container's bounds into the `ScrollViewer`'s coordinate space, then intersect them with a rectangle the size of `Viewport`:
+
+```csharp
+using System.Collections.Generic;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.VisualTree;
+
+public static IEnumerable<(Control Container, double VisibleRatio)> GetVisibleContainers(
+    ItemsControl itemsControl, ScrollViewer scrollViewer)
+{
+    // The viewport, in the ScrollViewer's coordinate space.
+    var viewport = new Rect(scrollViewer.Viewport);
+
+    foreach (var container in itemsControl.GetRealizedContainers())
+    {
+        if (container.TransformToVisual(scrollViewer) is not { } transform)
+            continue;
+
+        // The container's bounds, in the ScrollViewer's coordinate space.
+        var bounds = new Rect(container.Bounds.Size).TransformToAABB(transform);
+        var visible = bounds.Intersect(viewport);
+
+        if (visible.Width > 0 && visible.Height > 0)
+        {
+            var ratio = (visible.Width * visible.Height) / (bounds.Width * bounds.Height);
+            yield return (container, ratio);
+        }
+    }
+}
+```
+
+Each result is a container that is at least partly visible, with the fraction of its area inside the viewport:
+
+- A ratio of `1` means the item is fully visible.
+- A ratio between `0` and `1` means the item is partly visible.
+- The result with the highest ratio is the most visible item.
+
+Use `itemsControl.IndexFromContainer(container)` or `itemsControl.ItemFromContainer(container)` to map a container back to its index or data item.
+
+`Viewport` is the size of the `ScrollContentPresenter`. The built-in themes place the presenter at the top-left of the `ScrollViewer`, so a rectangle at `(0, 0)` with that size covers the visible area.
+
+To update the result as the user scrolls, call the method from the `ScrollChanged` event. The event is raised after layout, so the containers have already been arranged at their new positions:
+
+```csharp
+scrollViewer.ScrollChanged += (sender, e) =>
+{
+    foreach (var (container, ratio) in GetVisibleContainers(itemsControl, scrollViewer))
+    {
+        var index = itemsControl.IndexFromContainer(container);
+        Debug.WriteLine($"Item {index}: {ratio:P0} visible");
+    }
+};
+```
+
+:::note
+Realized is not the same as visible. With a `VirtualizingStackPanel`, `GetRealizedContainers` returns only the containers that currently exist, but these can include items outside the viewport. For example, setting `CacheLength` keeps extra items realized above and below the viewport. The intersection test filters those out. `FirstRealizedIndex` and `LastRealizedIndex` give the realized range, not the visible range.
+:::
+
 ## Implement infinite scrolling
 
 A common pattern is to load more content as your user scrolls near the bottom. Combine a scroll position check with an async data-loading method:

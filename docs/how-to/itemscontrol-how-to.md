@@ -306,6 +306,8 @@ public class MainViewModel
 
 </XamlPreview>
 
+To find out which of these items are currently on screen after scrolling, see [Determine which items are visible](/docs/how-to/scrollviewer-how-to#determine-which-items-are-visible).
+
 ## Customizing containers with `PreparingContainer`
 
 The `PreparingContainer` event fires each time `ItemsControl` creates or recycles a container for a data item. Use it to apply per-item customizations, such as conditional styling based on item data:
