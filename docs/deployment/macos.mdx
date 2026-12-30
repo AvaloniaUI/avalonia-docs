@@ -354,9 +354,22 @@ The App Store requires apps to run inside a sandbox. Sandboxing is a security me
 
 Your app must be prepared for this restricted environment and must not crash if a folder or resource is inaccessible.
 
-If your app crashes when running inside the sandbox, try publishing with the single file option enabled. Example:
+Publish App Store builds with the single file option enabled. Avalonia does not require it, but it is the recommended setup for the sandbox. A single file publish bundles your managed assemblies into the app executable, so far fewer files need to be moved out of `Contents/MacOS/` to satisfy the bundle rules below. Example:
 
 `dotnet publish src/MyApp.csproj -c Release -f net10.0 -r osx-x64 --self-contained true -p:PublishSingleFile=true`
+
+You can ship a multi-file publish instead, but you must then move every non-executable file, including all `.dll` files, out of `Contents/MacOS/` and replace them with symlinks where needed. This is more error prone than a single file publish.
+
+On startup, Avalonia sets the process name to `Application.Name`. By default it does this through `NSProcessInfo` and private LaunchServices functions. To skip this, set `DisableSetProcessName` to `true` in [`MacOSPlatformOptions`](/docs/platform-specific-guides/macos#shell-integration-options). Avalonia then sets the title of the main menu instead.
+
+```csharp
+AppBuilder.Configure<App>()
+    .UsePlatformDetect()
+    .With(new MacOSPlatformOptions
+    {
+        DisableSetProcessName = true
+    });
+```
 
 Your app content must be bundled correctly. macOS expects specific file types in specific directories within the bundle.
 
