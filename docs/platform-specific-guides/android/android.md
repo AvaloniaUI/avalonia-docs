@@ -106,6 +106,10 @@ To support the widest range of devices, include `Software` as a fallback.
 
 `RenderingMode` must contain at least one mode. If it is empty, or none of the listed modes initialize, Avalonia throws an `InvalidOperationException`.
 
+## Handling the back button
+
+To respond to the Android back button or back gesture, subscribe to `TopLevel.BackRequested` and set `Handled` when your app goes back itself. If no handler sets `Handled`, Android's default back handling runs. See [`BackRequested`](/docs/fundamentals/top-level#backrequested) for where to subscribe and an example.
+
 ## See also
 
 - [Deploying on Android](/docs/deployment/android) (emulator, device, and publishing)

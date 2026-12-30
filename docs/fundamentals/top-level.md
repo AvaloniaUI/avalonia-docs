@@ -167,6 +167,58 @@ Physical Back button is pressed, or back navigation has been requested.
 event EventHandler<RoutedEventArgs> BackRequested { add; remove; }
 ```
 
+`BackRequested` is raised for the Android system back button or back gesture, the mouse back button (`XButton1`), and the platform's back hotkey (`PlatformHotkeyConfiguration.Back`, which defaults to <kbd>Alt</kbd>+<kbd>Left</kbd>).
+
+#### Where to subscribe
+
+Subscribe on the `TopLevel` itself. The event is raised on the `TopLevel` and bubbles upward from there, so it never reaches its child controls. A handler added to a `UserControl` or any other control inside the `TopLevel` does not run.
+
+`TopLevel.GetTopLevel(this)` returns `null` until the control is attached to the visual tree, so subscribe in `OnAttachedToVisualTree` rather than in the constructor, and unsubscribe in `OnDetachedFromVisualTree`:
+
+```csharp
+public partial class MainView : UserControl
+{
+    private TopLevel? _topLevel;
+
+    public MainView() => InitializeComponent();
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _topLevel = TopLevel.GetTopLevel(this);
+
+        if (_topLevel is not null)
+            _topLevel.BackRequested += OnBackRequested;
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        if (_topLevel is not null)
+            _topLevel.BackRequested -= OnBackRequested;
+
+        _topLevel = null;
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void OnBackRequested(object? sender, RoutedEventArgs e)
+    {
+        // TryGoBack is your own navigation logic. It returns false on the first page.
+        if (DataContext is MainViewModel vm && vm.TryGoBack())
+            e.Handled = true;
+    }
+}
+```
+
+#### Handling the request or letting it through
+
+- Set `e.Handled = true` when your app has dealt with the back request, for example by going back a page or closing a dialog.
+- Leave `e.Handled` as `false` when your app has nothing to go back to. On Android, `AvaloniaActivity` then passes the press on to Android's default back handling for the activity, so you do not need to close the app yourself. This applies both before Android 13, through `OnBackPressed`, and on Android 13 and later, through a callback registered with `OnBackPressedDispatcher`.
+- For the mouse back button and the back hotkey, a handled request marks the input event as handled.
+
+Handlers run in the order they were added, and a handler that sets `Handled` stops later handlers from running. Some built-in controls subscribe too. For example, a `SplitView` in an overlay display mode closes its open pane and handles the request.
+
+If your app uses `NavigationPage`, see [Intercepting the system back button](/controls/navigation/contentpage#intercepting-the-system-back-button) for page-level handling.
+
 ### `Closed`
 
 Window is closed.
