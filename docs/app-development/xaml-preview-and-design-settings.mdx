@@ -80,7 +80,7 @@ To enable the XAML previewer:
 <br/><br/>
 
 :::tip
-If the previewer is unresponsive to your changes, try rebuilding the project.
+The previewer applies XAML edits as you type, but it loads your project's compiled assembly only when the previewer process starts. If the preview doesn't reflect changes to C# code, such as a design-time view model, rebuild the project and then restart the previewer, for example by closing and reopening the XAML preview.
 :::
 
 ## Setting design-time properties
@@ -139,6 +139,10 @@ namespace My.Namespace
     }
 }
 ```
+
+:::note
+`DesignData` is C# code compiled into your assembly. After you change it, rebuild the project and restart the previewer to see the new values. A rebuild alone isn't enough, because a running previewer keeps the assembly it loaded at startup.
+:::
 
 ### Design.DataContext
 
