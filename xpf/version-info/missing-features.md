@@ -36,8 +36,14 @@ If your application depends on any of these features, check the [release notes](
 The following features are unlikely to be supported due to platform restrictions:
 
 - **Multiple UI threads** (multiple `Dispatcher` instances): macOS allows only one UI thread, and Windows and Linux have limited support. See [Known differences from WPF](/xpf/migration/known-differences#multiple-ui-threads) for more detail.
-- **`HwndHost` / `HwndSource`**: These types are tightly coupled to Win32 window handles and have no cross-platform equivalent.
 - **`XPS`**: XPS document support relies on a Windows operating system component that is not available on other platforms.
+
+## `HwndHost` and `HwndSource`
+
+XPF does not create real Win32 windows, so these types work differently from WPF:
+
+- **`HwndHost`**: Subclasses that override `BuildWindowCore` are not supported, and the base implementation throws `NotSupportedException`. To embed a native control, derive from `NativeControlHost` in the `AvaloniaUI.Xpf.WpfAbstractions` namespace instead. `NativeControlHost` is itself an `HwndHost`, and it hosts the control through Avalonia's native control host for the current platform. Support on Linux is limited.
+- **`HwndSource`**: XPF backs `HwndSource` with its own virtual window rather than a Win32 window. It can only be created on the UI thread, and its handle is a virtual handle. See [Getting native window handles](/xpf/interop/native-window-handles) for the difference between virtual and native handles.
 
 ## Workarounds
 
