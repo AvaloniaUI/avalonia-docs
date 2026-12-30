@@ -117,6 +117,11 @@ Worse, users often had to turn off the default data annotations validation plugi
 
 Starting with Avalonia v12, plugins are no longer configurable. The data annotations plugin is now disabled by default.
 
+If you registered a custom `IPropertyAccessorPlugin` to bind to dynamic data such as an `ExpandoObject`, there is no replacement extension point. Use one of these approaches instead:
+
+- Expose the values through a string indexer and bind with indexer syntax, such as `{Binding Values[Name]}`. To refresh the binding, raise `PropertyChanged` with the name `Item[Name]` (Avalonia 12.1.5 and 12.2.0 or later) or `Item` (earlier v12 versions). See [Indexers with string keys](/docs/data-binding/data-binding-syntax#indexers-with-string-keys).
+- Implement `IReflectableType` and `INotifyPropertyChanged`. Return a `TypeInfo` from `GetTypeInfo()` whose `GetProperty` lookup returns a `PropertyInfo` for each dynamic property, then bind with `ReflectionBinding`, such as `{ReflectionBinding Name}`.
+
 PR: [#20623](https://github.com/AvaloniaUI/Avalonia/pull/20623)
 
 
@@ -587,7 +592,7 @@ See [Binding class hierarchy changes](#binding-class-hierarchy-changes) for cont
 
 ### Binding plugins
 
-See [Binding plugins removed](#binding-plugins-removed) for context. Remove all usages of these types.
+See [Binding plugins removed](#binding-plugins-removed) for context and for alternatives to custom property accessor plugins. Remove all usages of these types.
 
 | Removed member | PR |
 |---|---|
