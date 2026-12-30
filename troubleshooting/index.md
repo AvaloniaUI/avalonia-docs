@@ -53,6 +53,9 @@ Find help diagnosing and resolving common issues when building Avalonia apps. Wh
 ## Platform-specific issues
 
 <DocsCards>
+  <DocsCard header="Android" href="/troubleshooting/platform-specific-issues/android">
+    <p>Build issues specific to Android, including duplicate AndroidX class errors.</p>
+  </DocsCard>
   <DocsCard header="macOS" href="/troubleshooting/platform-specific-issues/macos">
     <p>Issues specific to macOS, including app menus and system integration.</p>
   </DocsCard>
