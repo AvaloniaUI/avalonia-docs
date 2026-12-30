@@ -133,6 +133,50 @@ parameters or with their shorthand syntax as part of the `Path` (`#controlName` 
 For more details on how to bind to controls, see [How To Bind to a Control](/docs/data-binding/binding-to-controls)
 :::
 
+### Binding to static properties
+
+To show the value of a static property, field, or constant, use the `x:Static` markup extension instead of a binding. In these examples, `local` is an XML namespace prefix mapped to the namespace that contains your classes, such as `xmlns:local="using:MyApp"`:
+
+```xml
+<TextBlock Text="{x:Static local:AppInfo.Version}" />
+```
+
+`x:Static` reads the value once when the XAML loads. If the static property changes later, the UI does not update.
+
+A binding path cannot point at a static property directly. The syntax `{Binding Path=(local:AppInfo.Version)}` is for [attached properties](/docs/properties#attached-properties), so it fails for a static CLR property:
+
+- Compiled bindings report build error `AVLN2000: Unable to find VersionProperty field on type ...`.
+- Reflection bindings, including `ReflectionBinding`, throw `Cannot find property ...` when the XAML loads.
+
+To get updates when the value changes, expose it as an instance property on a class that implements [`INotifyPropertyChanged`](/docs/data-binding/inotifypropertychanged), and make one shared instance available through a static property. Use `x:Static` to set that instance as the binding `Source`:
+
+```csharp
+public class AppSettings : INotifyPropertyChanged
+{
+    public static AppSettings Instance { get; } = new();
+
+    private string _theme = "Light";
+
+    public string Theme
+    {
+        get => _theme;
+        set
+        {
+            _theme = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Theme)));
+        }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+}
+```
+
+```xml
+<TextBlock Text="{Binding Theme, Source={x:Static local:AppSettings.Instance}}" />
+```
+
+When you set `AppSettings.Instance.Theme`, the `TextBlock` updates. This works with both compiled and reflection bindings.
+
 ## Converting bound values
 
 Bindings offer multiple approaches to convert or substitute the value supplied by a data binding into a type or value 
