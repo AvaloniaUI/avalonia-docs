@@ -372,6 +372,7 @@ const sidebars: SidebarsConfig = {
       label: 'Deployment',
       collapsed: true,
       items: [
+        'deployment/windows',
         'deployment/macos',
         'deployment/linux',
         'deployment/docker',
