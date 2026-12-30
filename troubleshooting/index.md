@@ -53,6 +53,9 @@ Find help diagnosing and resolving common issues when building Avalonia apps. Wh
 ## Platform-specific issues
 
 <DocsCards>
+  <DocsCard header="Linux" href="/troubleshooting/platform-specific-issues/linux">
+    <p>Issues specific to Linux, including apps that start without showing a window.</p>
+  </DocsCard>
   <DocsCard header="macOS" href="/troubleshooting/platform-specific-issues/macos">
     <p>Issues specific to macOS, including app menus and system integration.</p>
   </DocsCard>

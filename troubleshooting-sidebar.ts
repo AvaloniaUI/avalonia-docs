@@ -23,6 +23,7 @@ const sidebars: SidebarsConfig = {
       label: 'Platform-specific issues',
       collapsed: true,
       items: [
+        'platform-specific-issues/linux',
         'platform-specific-issues/macos',
         'platform-specific-issues/webassembly',
         'platform-specific-issues/windows'
