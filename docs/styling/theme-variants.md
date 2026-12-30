@@ -131,7 +131,9 @@ Continuing previous example, let's add `BackgroundBrush` and `ForegroundBrush` w
 <Image light={CustomThemeDictionaries} alt="A screenshot of two brightly colored buttons in blue and green." position="center" maxWidth={400} cornerRadius="true"/>
 
 :::caution
-Resources defined in `ThemeDictionaries` are only available when using the `DynamicResource` markup extension. `StaticResource` will not find these resources and will produce an exception at runtime unless a resource with an identical key exists in a non-`ThemeDictionaries` portion of a `ResourceDictionary`.
+Use `DynamicResource` for resources defined in `ThemeDictionaries`. `StaticResource` looks the resource up once, using the theme variant that applies to the control when the XAML loads, and doesn't update when the theme variant changes.
+
+In a style or control theme `Setter`, or on a control inside a `ControlTemplate`, there's no theme variant when `StaticResource` resolves. It finds only resources in the `Default` theme dictionary or outside `ThemeDictionaries`, and throws an exception at runtime if the key isn't there.
 :::
 
 For more details about using resources, see the [resources](/docs/app-development/resource-dictionary) page.
