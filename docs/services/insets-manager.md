@@ -30,12 +30,52 @@ Gets or sets a value indicating whether the system bars are visible. Returns nul
 bool? IsSystemBarVisible { get; set; }
 ```
 
-### DisplayEdgeToEdge
-Gets or sets a value indicating whether the window should be drawn edge-to-edge behind any visible system bars.
+### DisplayEdgeToEdgePreference
+Gets or sets whether your app wants the window to draw edge-to-edge, behind any visible system bars. This is a request: the platform can override it, so read `DisplaysEdgeToEdge` to find out what is actually applied.
 
 ```csharp
-bool DisplayEdgeToEdge { get; set; }
+bool DisplayEdgeToEdgePreference { get; set; }
 ```
+
+The default is `false` on Android and `true` on iOS. `PageNavigationHost` sets it to `true` when it is attached to a `TopLevel`.
+
+To draw behind the system bars, set the preference once the control is attached to the visual tree, because `TopLevel.GetTopLevel` returns `null` before that:
+
+```csharp
+protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+{
+    base.OnAttachedToVisualTree(e);
+
+    if (TopLevel.GetTopLevel(this)?.InsetsManager is { } insetsManager)
+    {
+        insetsManager.DisplayEdgeToEdgePreference = true;
+    }
+}
+```
+
+When the window draws edge-to-edge, Avalonia still applies `SafeAreaPadding` to the root view's `Padding`, so your content stays clear of the system bars while the root view's background fills the area behind them. To let content draw under the bars too, set `TopLevel.AutoSafeAreaPadding="False"` on the root view and handle `SafeAreaPadding` yourself.
+
+:::info
+`DisplayEdgeToEdge` was removed in Avalonia 12. Use `DisplayEdgeToEdgePreference` to set the value and `DisplaysEdgeToEdge` to read the current state. See [Breaking changes in Avalonia 12](/docs/avalonia12-breaking-changes).
+:::
+
+### DisplaysEdgeToEdge
+Gets whether the window is currently drawn edge-to-edge. This can differ from `DisplayEdgeToEdgePreference` when the platform forces edge-to-edge display.
+
+```csharp
+bool DisplaysEdgeToEdge { get; }
+```
+
+### Android 15 (targetSdk 35+) behavior
+
+Android 15 enforces edge-to-edge display for apps that target SDK 35 or later. When your app's `targetSdkVersion` is 35 or higher and the device runs Android 15 (API level 35) or later:
+
+- `DisplaysEdgeToEdge` is always `true`, whatever the value of `DisplayEdgeToEdgePreference`.
+- Setting `DisplayEdgeToEdgePreference` has no effect on the window. Avalonia doesn't change any window flags; Android itself draws the app edge-to-edge.
+- `SafeAreaPadding` returns the status bar, navigation bar, and display cutout insets that Android reports, so with `TopLevel.AutoSafeAreaPadding` left at its default the root view is still padded clear of the system bars.
+- `SystemBarColor` doesn't change the status bar or navigation bar color. It only controls whether Android enforces a contrast scrim behind the navigation bar: on API level 35 the scrim is turned off only when `SystemBarColor` is `Colors.Transparent`, and on API level 36 and later it is always turned off.
+
+On devices running Android 15 or later, Avalonia never sets the status bar or navigation bar color, even when your app targets an SDK below 35.
 
 ### SafeAreaPadding
 Gets the current safe area padding. The safe area represents the portion of the window that is not obscured by system bars.
@@ -87,12 +127,15 @@ The system bar has a dark background and a light foreground.
 | Feature        | Windows | macOS | Linux | Browser | Android |  iOS |
 |---------------|-------|-------|-------|-------|-------|-------|
 | `IsSystemBarVisible` | ✗ | ✗ | ✗ | ✓* | ✓ | ✓ |
-| `DisplayEdgeToEdge` | ✗ | ✗ | ✗ | ✗  | ✓ | ✓ |
+| `DisplayEdgeToEdgePreference` | ✗ | ✗ | ✗ | ✗  | ✓** | ✓ |
+| `DisplaysEdgeToEdge` | ✗ | ✗ | ✗ | ✗  | ✓ | ✓ |
 | `SafeAreaPadding` | ✗ | ✗ | ✗ | ✓* | ✓ | ✓ |
 | `SystemBarColor` | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ |
 | `SafeAreaChanged` | ✗ | ✗ | ✗ | ✓* | ✓ | ✓ |
 
 \* - only mobile Chromium browsers support IInsetsManager API.
+
+\** - ignored on Android 15 and later when the app targets SDK 35 or later. See [Android 15 (targetSdk 35+) behavior](#android-15-targetsdk-35-behavior).
 
 ## See also
 
