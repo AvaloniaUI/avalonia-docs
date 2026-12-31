@@ -115,21 +115,46 @@ Avalonia's Wayland backend is at an early stage of development and does not yet 
            .UseWayland();
    ```
 
-`UseWayland()` always initializes the Wayland backend, and there is no automatic fallback: the application will not start in an environment without a Wayland compositor. For applications that must also run on other operating systems or on X11 sessions, select the backend conditionally. For example, check the `WAYLAND_DISPLAY` environment variable:
+`UseWayland()` always initializes the Wayland backend. If the backend cannot connect to a compositor or fails to initialize, the application throws an exception at startup and does not fall back to X11.
+
+#### Falling back to X11
+
+For applications that must also run on X11 sessions or on other operating systems, call `UseWaylandWithFallback()` after `UsePlatformDetect()`:
 
 ```csharp
 public static AppBuilder BuildAvaloniaApp()
-{
-    var builder = AppBuilder.Configure<App>().UsePlatformDetect();
+    => AppBuilder.Configure<App>()
+        .UsePlatformDetect()
+        .UseWaylandWithFallback();
+```
 
-    if (OperatingSystem.IsLinux()
-        && Environment.GetEnvironmentVariable("WAYLAND_DISPLAY") is not null)
-    {
-        builder = builder.UseWayland();
-    }
+On Linux, `UseWaylandWithFallback()` tries the Wayland backend first. If it cannot connect to a compositor or fails to initialize, Avalonia logs a warning in the `Platform` log area and starts the backend that was configured before the call, which is X11 when you use `UsePlatformDetect()`. On other operating systems the call does nothing. You must configure a windowing backend before calling `UseWaylandWithFallback()`, otherwise it throws an `InvalidOperationException`.
 
-    return builder;
-}
+`UseWaylandWithFallback()` is available from Avalonia 12.1.1.
+
+:::tip
+The fallback warning is only visible if logging is enabled. To see why the Wayland backend did not start, use `LogToTextWriter(Console.Out)` and run the application from a terminal. See [Application starts but no window appears](/troubleshooting/platform-specific-issues/linux#application-starts-but-no-window-appears).
+:::
+
+### Required native libraries
+
+The Wayland backend loads the following system libraries at runtime. Minimal installations, containers, and live images may not include all of them.
+
+| Library | Used for |
+|---|---|
+| `libwayland-client.so.0` | Connecting to the Wayland compositor. |
+| `libwayland-cursor.so.0` | Loading the cursor theme. |
+| `libxkbcommon.so.0` | Keyboard input and keymaps. |
+| `libEGL.so.1` | GPU rendering through EGL. |
+| `libwayland-egl.so.1` | Creating EGL window surfaces for GPU rendering. |
+| `libgbm.so.1`, `libdrm.so.2` | The dma-buf swapchain, used only when `UseDmabufSwapchain` is `true`. |
+
+If EGL cannot be initialized, for example because `libEGL.so.1` is missing, the backend logs an error in the `OpenGL` log area and renders windows with software rendering instead.
+
+To check whether a library is present, look it up in the dynamic linker cache:
+
+```bash
+/sbin/ldconfig -p | grep libxkbcommon.so.0
 ```
 
 ### Configuration options
