@@ -33,8 +33,10 @@ A new window does not inherit the data context of the window that opens it. Each
 | :--- | :--- | :--- |
 | `Title` | `string` | Text displayed in the title bar. |
 | `Icon` | `WindowIcon?` | Icon displayed in the title bar and taskbar. Ignored on macOS, where the Dock icon comes from the app bundle. |
-| `Height` | `double` | Height of the window. |
-| `Width` | `double` | Width of the window. |
+| `Height` | `double` | Requested height of the window's client area. `NaN` if not set. To read the actual size, use `ClientSize` or `Bounds`. See [Reading the actual window size](/docs/how-to/window-how-to#reading-the-actual-window-size). |
+| `Width` | `double` | Requested width of the window's client area. `NaN` if not set. To read the actual size, use `ClientSize` or `Bounds`. |
+| `ClientSize` | `Size` | Read-only. Current size of the window's client area, which is the area your content is laid out in. |
+| `FrameSize` | `Size?` | Read-only. Current total size of the window, including the window frame. `null` if the platform cannot report it. |
 | `MaxHeight` | `double` | Maximum allowed height of the window. |
 | `MaxWidth` | `double` | Maximum allowed width of the window. |
 | `MinHeight` | `double` | Minimum allowed height of the window. |

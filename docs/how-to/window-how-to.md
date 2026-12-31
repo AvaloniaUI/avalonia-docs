@@ -239,6 +239,33 @@ Accepted values for `SizeToContent` are:
 | `Height` | Height sizes to content, width is explicit. |
 | `WidthAndHeight` | Both dimensions size to content. |
 
+### Reading the actual window size
+
+`Width` and `Height` hold the size you request for the window, not a measurement of it. If you do not set them, they keep their default value of `NaN`. Avalonia copies the client size back into `Width` and `Height` when the platform reports a resize after the window is shown. Whether `Width` and `Height` hold a number at a given point, for example in `OnOpened`, can therefore differ between platforms.
+
+To read the window's actual size, use one of these properties instead:
+
+| Property | Type | What it reports |
+|---|---|---|
+| `ClientSize` | `Size` | The size of the client area, which is the area your content is laid out in. |
+| `FrameSize` | `Size?` | The total size of the window, including the window frame but not its shadow. `null` when the platform cannot report it, for example in headless mode. |
+| `Bounds` | `Rect` | The size the layout system arranged the window to. |
+
+To react when the size changes, handle the `Resized` event. Its `WindowResizedEventArgs` carries the new `ClientSize` and a `Reason` that says what caused the resize.
+
+```csharp
+protected override void OnOpened(EventArgs e)
+{
+    base.OnOpened(e);
+
+    // Width and Height may be NaN here. ClientSize holds the current client size.
+    Console.WriteLine($"Client size: {ClientSize}, frame size: {FrameSize}");
+
+    Resized += (_, args) =>
+        Console.WriteLine($"Resized to {args.ClientSize} ({args.Reason})");
+}
+```
+
 ### Startup location
 
 Use `WindowStartupLocation` and/or `Position` to have the window open at a specific location on the screen.
