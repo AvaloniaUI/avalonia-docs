@@ -25,7 +25,7 @@ public static AppBuilder BuildAvaloniaApp()
         .LogToTrace();
 ```
 
-Without parameters, `LogToTrace` will log messages with a severity of `Warning` or higher. You can change this to another level by passing a `LogLevel` parameter to the `LogToTrace` call. For example:
+Without parameters, `LogToTrace` will log messages with a severity of `Warning` or higher. You can change this to another level by passing a `LogEventLevel` parameter to the `LogToTrace` call. For example:
 
 ```csharp
 using Avalonia.Logging;
@@ -70,17 +70,18 @@ public static AppBuilder BuildAvaloniaApp()
 
 ### LogToDelegate
 
-Route log messages to a custom callback function:
+Route log messages to a callback. The callback receives each message as a single formatted string that includes the log area, the message, and the type of the source object:
 
 ```csharp
+using Avalonia.Logging;
+...
 public static AppBuilder BuildAvaloniaApp()
     => AppBuilder.Configure<App>()
         .UsePlatformDetect()
-        .LogToDelegate((level, area, source, messageTemplate, propertyValues) =>
-        {
-            Console.WriteLine($"[{area}] {messageTemplate}");
-        });
+        .LogToDelegate(message => Console.WriteLine(message), LogEventLevel.Information);
 ```
+
+As with `LogToTrace`, the minimum level defaults to `Warning`, and you can pass `LogArea` values after the level to restrict the areas that are logged.
 
 ### LogToTextWriter
 
@@ -92,6 +93,24 @@ public static AppBuilder BuildAvaloniaApp()
         .UsePlatformDetect()
         .LogToTextWriter(File.CreateText("avalonia.log"));
 ```
+
+## Logging from your own code
+
+The logging methods on this page configure Avalonia's own diagnostic output. Your application code can write to the same sink through `Logger.TryGet`:
+
+```csharp
+using Avalonia.Logging;
+...
+Logger.TryGet(LogEventLevel.Information, "MyApp")?.Log(this, "Switched to page {Index}", index);
+```
+
+`Logger.TryGet` returns `null` when no sink is configured or when the sink does not accept the given level and area, so use the `?.` operator. The level you pass to `LogToTrace` or `LogToDelegate` is a minimum: with the default `Warning` level, `Information` messages are discarded. If you restrict the sink to specific areas, include your own area name, or your messages are discarded too. Your messages are mixed with the framework's messages in the same output.
+
+For general application logging, you can use any .NET logging library instead, such as [`Microsoft.Extensions.Logging`](https://learn.microsoft.com/dotnet/core/extensions/logging). Avalonia does not provide a public bridge between its `Logger` and `ILogger`, so the two are configured separately.
+
+:::note
+On Windows, an application whose `OutputType` is `WinExe` does not have a console window, so `Console.WriteLine` output is not visible when you run it outside the IDE. Output written with `LogToTrace` appears in the IDE's **Output** window when you run the application under the debugger.
+:::
 
 ## Log sinks
 
