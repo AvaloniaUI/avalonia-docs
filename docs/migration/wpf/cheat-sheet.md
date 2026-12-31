@@ -20,12 +20,14 @@ A quick reference for WPF developers transitioning to Avalonia. Each entry shows
 | WPF | Avalonia | Notes |
 |---|---|---|
 | `DependencyProperty` | `StyledProperty` | Supports styling, animation, inheritance |
-| `DependencyProperty` (perf-critical) | `DirectProperty` | Faster but no styling/animation |
-| `DependencyProperty.Register()` | `AvaloniaProperty.Register<TOwner, TValue>()` | Generic registration |
-| `DependencyProperty.RegisterAttached()` | `AvaloniaProperty.RegisterAttached<TValue>()` | Attached properties |
+| `DependencyProperty` (read-only or performance-critical) | `DirectProperty` | Faster but no styling or animation |
+| `DependencyProperty.Register()` * | `AvaloniaProperty.Register<TOwner, TValue>()` | Generic registration |
+| `DependencyProperty.RegisterAttached()` * | `AvaloniaProperty.RegisterAttached<TOwner, THost, TValue>()` | Attached properties |
 | `PropertyMetadata` | `StyledPropertyMetadata<T>` | Type-safe metadata |
-| `CoerceValueCallback` | `CoerceValueCallback` via metadata | Same concept |
-| `PropertyChanged` callback in metadata | `propertyChanged` callback in `Register` | Passed directly |
+| `CoerceValueCallback` | `coerce` parameter of `Register`, or `CoerceMethodName` on `[Generated]` attributes | [Styled](/docs/properties/#styled-properties) and [attached](/docs/properties/#attached-properties) properties only |
+| `PropertyChanged` | `OnPropertyChanged` override, or `Changed.AddClassHandler` | `Register` has no change callback |
+<br />
+\* See [Source-generated properties](/docs/properties/source-generated-properties) for auto-generating properties from `partial` members.
 
 ## Styling
 

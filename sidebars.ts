@@ -167,6 +167,7 @@ const sidebars: SidebarsConfig = {
       items: [
         'properties/value-precedence',
         'properties/metadata-and-callbacks',
+        'properties/source-generated-properties',
         'properties/property-value-inheritance',
       ],
     },
