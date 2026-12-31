@@ -270,6 +270,30 @@ A gesture string joins one or more modifiers with `+`, followed by the key name:
 | `Meta+Comma` | <kbd>⌘</kbd> <kbd>,</kbd> |
 | `Meta+Alt+Q` | <kbd>⌘</kbd> <kbd>⌥</kbd> <kbd>Q</kbd> |
 
+## Custom title bars and window buttons
+
+macOS supports extending window content into the title bar region by setting `ExtendClientAreaToDecorationsHint="True"` on [`Window`](/controls/primitives/window) while keeping `WindowDecorations="Full"` so that the native close, minimize, and zoom ("traffic light") buttons remain visible.
+
+By default, AppKit positions the traffic light buttons near the top-leading corner of the window. Starting with Avalonia 12.3, when building a taller custom title bar, toolbar, or tab strip, place a [`MacOSTrafficLightsHost`](/controls/primitives/macostrafficlightshost) control in your title bar layout to reserve space for the button group and align it with surrounding controls:
+
+```xml
+<Window ExtendClientAreaToDecorationsHint="True">
+  <Grid ColumnDefinitions="Auto,*"
+        Height="52"
+        VerticalAlignment="Top"
+        WindowDecorationProperties.ElementRole="TitleBar">
+    <MacOSTrafficLightsHost Margin="{OnPlatform '0', macOS='16,0'}" />
+    <TextBlock Grid.Column="1"
+               Text="My App"
+               VerticalAlignment="Center" />
+  </Grid>
+</Window>
+```
+
+`MacOSTrafficLightsHost` measures to the native button group's size on macOS (and to `0, 0` on other platforms or during native full-screen mode) and centers the buttons within its arranged bounds. Hiding or removing the control restores AppKit's default button position.
+
+For step-by-step instructions, see [How to: Work with windows](/docs/how-to/window-how-to#positioning-macos-window-buttons). For layout rules and the `GetTrafficLightsSize` helper method, see the [`MacOSTrafficLightsHost` control reference](/controls/primitives/macostrafficlightshost).
+
 ## macOS platform conventions
 
 macOS users expect certain standard keyboard shortcuts and behaviours. Avalonia handles some of these automatically, but others require explicit configuration.
@@ -436,4 +460,6 @@ Avalonia also supports running iOS apps on macOS through Apple's Mac Catalyst fr
 - [Deploying on macOS](/docs/deployment/macos)
 - [iOS platform guide](/docs/platform-specific-guides/ios) (includes Mac Catalyst)
 - [NativeMenu control reference](/controls/menus/nativemenu)
+- [MacOSTrafficLightsHost control reference](/controls/primitives/macostrafficlightshost)
+- [How to: Work with windows](/docs/how-to/window-how-to)
 - [Keyboard and hotkeys](/docs/input-interaction/keyboard-and-hotkeys)

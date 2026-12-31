@@ -518,6 +518,7 @@ const sidebars: SidebarsConfig = {
       label: 'Primitives',
       collapsed: true,
       items:[
+        'primitives/macostrafficlightshost',
         'primitives/scrollbar',
         'primitives/themevariantscope',
         'navigation/trayicon',
